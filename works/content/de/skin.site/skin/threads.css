@@ -1,0 +1,217 @@
+
+/* ── Design-Token: allgemeine Farben in corporate.css, hier nur Strang-Farben ── */
+:root {
+/* Strang-Farben: 5 gedämpfte Töne */
+--strand-1: #1e5fa0;  --strand-1-bg: #eef4fb;  --strand-1-border: #b8d0ed;
+--strand-2: #8c4800;  --strand-2-bg: #fdf3ea;  --strand-2-border: #e8c89e;
+--strand-3: #1a6b58;  --strand-3-bg: #eaf5f2;  --strand-3-border: #9fd4c8;
+--strand-4: #6b3a8c;  --strand-4-bg: #f5eefb;  --strand-4-border: #cdb0e8;
+--strand-5: #5a6200;  --strand-5-bg: #f3f4e8;  --strand-5-border: #c8cc8a;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+#app, #overlay, #toasts { margin: 0; padding: 0; }
+
+body { background: var(--bg); color: var(--text); font-family: var(--standard-font-family); font-size: 16px; min-height: 100vh; }
+
+/* ── App shell ── */
+section.content:has(#app) { padding: 0; overflow: hidden; }
+#app { display: flex; height: calc(100vh - 80px - 60px); overflow: hidden; }
+
+/* ── Sidebar ── */
+#sidebar { width: 290px; min-width: 290px; background: var(--accent); display: flex; flex-direction: column; overflow: hidden; }
+#sidebar-brand { padding: 26px 22px 20px; border-bottom: 1px solid rgba(255,255,255,.18); }
+#sidebar-brand h1 { font-weight: 600; font-size: 22px; color: #fff; }
+#sidebar-brand p  { font-size: 13px; color: rgba(255,255,255,.70); margin-top: 4px; }
+#sidebar-list { flex: 1; overflow-y: auto; padding: 12px 10px; }
+#sidebar-list::-webkit-scrollbar { width: 4px; }
+#sidebar-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,.22); border-radius: 2px; }
+#sidebar-foot { padding: 16px 12px; border-top: 1px solid rgba(255,255,255,.18); }
+
+.mnav { display: block; padding: 10px 14px; border-radius: var(--r); cursor: pointer; color: rgba(255,255,255,.82); transition: background .15s, color .15s; margin-bottom: 3px; }
+.mnav:hover { background: rgba(255,255,255,.13); color: #fff; }
+.mnav.active { background: rgba(255,255,255,.22); color: #fff; }
+.mnav .ntitle { font-size: 14px; font-weight: 500; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mnav .nmeta  { font-size: 12px; color: rgba(255,255,255,.60); margin-top: 3px; display: flex; align-items: center; gap: 6px; }
+.mnav .nbadge { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #6edfa0; flex-shrink: 0; }
+
+/* ── Main ── */
+#main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+#topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 28px; height: 58px; display: flex; align-items: center; gap: 12px; flex-shrink: 0; box-shadow: var(--shadow); }
+#topbar-title { font-size: 17px; font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#content { flex: 1; overflow-y: auto; padding: 28px 32px 80px; }
+#content::-webkit-scrollbar { width: 6px; }
+#content::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 3px; }
+
+/* ── Buttons ── */
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 9px 16px; border-radius: var(--r); font-size: 14px; font-weight: 500; cursor: pointer; border: 1px solid transparent; transition: all .14s; white-space: nowrap; line-height: 1; }
+.btn-primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn-primary:hover { background: var(--accent-l); border-color: var(--accent-l); }
+.btn-outline { background: transparent; color: var(--text-2); border-color: var(--border2); }
+.btn-outline:hover { border-color: var(--accent-l); color: var(--accent); background: var(--accent-xl); }
+.btn-ghost  { background: transparent; color: var(--text-2); border-color: transparent; }
+.btn-ghost:hover { color: var(--text); background: var(--bg); }
+.btn-danger { background: transparent; color: var(--danger); border-color: transparent; }
+.btn-danger:hover { background: var(--danger-l); border-color: var(--danger); }
+.btn-sb { width: 100%; justify-content: center; background: rgba(255,255,255,.15); color: #fff; border-color: rgba(255,255,255,.28); font-size: 14px; }
+.btn-sb:hover { background: rgba(255,255,255,.25); }
+.btn-sm { padding: 7px 15px; font-size: 14px; }
+.btn-xs { padding: 5px 11px; font-size: 13px; }
+
+/* ── Abschnitts-Trennlinie ── */
+.section-label { font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; font-weight: 500; margin: 28px 0 14px; padding-bottom: 7px; border-bottom: 1px solid var(--border); }
+.section-label:first-child { margin-top: 0; }
+
+/* ── Post-Karte ── */
+.post { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); margin-bottom: 14px; transition: border-color .18s; }
+.post.mine { border-left: 3px solid var(--accent-l); }
+.post.is-version { opacity: .55; }
+.post.is-version:hover { opacity: 1; }
+
+.post-hdr { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px 8px; border-bottom: 1px solid var(--border); background: #fafaf8; border-radius: var(--r) var(--r) 0 0; }
+.post-author { font-size: 14px; font-weight: 500; color: var(--text); }
+.post-time   { font-size: 12px; color: var(--text-3); margin-top: 2px; font-family: var(--code-font-family); }
+.post-hdr-left  { flex: 1; min-width: 0; }
+.post-hdr-right { display: flex; gap: 4px; align-items: center; flex-shrink: 0; }
+.post-headline { font-size: 15px; font-weight: 600; margin: 0 0 8px; color: var(--text); }
+.post-body { padding: 14px 18px; }
+.post-body.empty { color: var(--text-3); font-style: italic; font-size: 14px; padding: 12px 18px; }
+.post-version-hint { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); padding: 0 18px 10px; cursor: pointer; }
+.post-version-hint:hover { color: var(--accent); }
+
+/* ── Arbeitsbereiche (editierbare Posts) ── */
+.workspace-post { border-left: 3px solid var(--gold); }
+.workspace-post .post-hdr { background: var(--gold-l); }
+.workspace-badge { display: inline-block; font-size: 11px; color: var(--gold); background: #fff; border: 1px solid var(--gold); border-radius: 10px; padding: 2px 8px; margin-left: 6px; vertical-align: middle; }
+
+/* ── Strang-Wrapper ── */
+.strand { border-radius: var(--r); margin-bottom: 20px; border: 1px solid; overflow: hidden; }
+
+.strand[data-color="1"] { border-color: var(--strand-1-border); background: var(--strand-1-bg); }
+.strand[data-color="2"] { border-color: var(--strand-2-border); background: var(--strand-2-bg); }
+.strand[data-color="3"] { border-color: var(--strand-3-border); background: var(--strand-3-bg); }
+.strand[data-color="4"] { border-color: var(--strand-4-border); background: var(--strand-4-bg); }
+.strand[data-color="5"] { border-color: var(--strand-5-border); background: var(--strand-5-bg); }
+
+/* Farbbalken links am Strang */
+.strand[data-color="1"] { border-left: 4px solid var(--strand-1); }
+.strand[data-color="2"] { border-left: 4px solid var(--strand-2); }
+.strand[data-color="3"] { border-left: 4px solid var(--strand-3); }
+.strand[data-color="4"] { border-left: 4px solid var(--strand-4); }
+.strand[data-color="5"] { border-left: 4px solid var(--strand-5); }
+
+/* Zitat-Header am Strang-Anfang */
+.strand-quote { padding: 9px 14px 9px 18px; font-size: 13px; cursor: pointer; display: flex; align-items: baseline; gap: 7px; border-bottom: 1px solid; }
+.strand[data-color="1"] .strand-quote { color: var(--strand-1); border-bottom-color: var(--strand-1-border); }
+.strand[data-color="2"] .strand-quote { color: var(--strand-2); border-bottom-color: var(--strand-2-border); }
+.strand[data-color="3"] .strand-quote { color: var(--strand-3); border-bottom-color: var(--strand-3-border); }
+.strand[data-color="4"] .strand-quote { color: var(--strand-4); border-bottom-color: var(--strand-4-border); }
+.strand[data-color="5"] .strand-quote { color: var(--strand-5); border-bottom-color: var(--strand-5-border); }
+.strand-quote:hover { text-decoration: underline; }
+.strand-quote-arrow { font-size: 14px; flex-shrink: 0; }
+.strand-quote-text  { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Posts innerhalb eines Strangs: kein eigener Rahmen (Strang-Box übernimmt) */
+.strand .post { background: transparent; border: none; border-bottom: 1px solid; box-shadow: none; border-radius: 0; margin-bottom: 0; }
+.strand[data-color="1"] .post { border-bottom-color: var(--strand-1-border); }
+.strand[data-color="2"] .post { border-bottom-color: var(--strand-2-border); }
+.strand[data-color="3"] .post { border-bottom-color: var(--strand-3-border); }
+.strand[data-color="4"] .post { border-bottom-color: var(--strand-4-border); }
+.strand[data-color="5"] .post { border-bottom-color: var(--strand-5-border); }
+.strand .post:last-child { border-bottom: none; }
+.strand .post .post-hdr { background: rgba(255,255,255,.55); border-radius: 0; }
+
+/* ── Neuer-Beitrag-Editor ── */
+#new-post-area { margin-top: 28px; }
+#new-post-area .editor-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; }
+.editor-hdr { padding: 12px 18px; background: #fafaf8; border-bottom: 1px solid var(--border); font-size: 14px; font-weight: 500; display: flex; align-items: center; gap: 10px; }
+.editor-body { padding: 16px 18px; }
+.editor-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; align-items: center; }
+.editor-ref-label { font-size: 13px; color: var(--text-3); }
+
+/* ── Admin-Panel ── */
+.admin-panel { background: var(--gold-l); border: 1px solid var(--gold); border-radius: var(--r); padding: 16px 20px; margin-bottom: 22px; }
+.admin-panel-title { font-size: 13px; color: var(--gold); text-transform: uppercase; letter-spacing: .07em; font-weight: 500; margin-bottom: 12px; }
+.admin-row { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+
+/* ── Status-Badge ── */
+.badge { display: inline-block; font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 12px; }
+.badge-open     { background: var(--accent-xl); color: var(--accent-text); }
+.badge-finished { background: var(--gold-l);    color: var(--gold); }
+.badge-closed   { background: var(--bg);         color: var(--text-3); border: 1px solid var(--border); }
+
+/* ── Form fields ── */
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; color: var(--text-3); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 5px; font-weight: 500; }
+.field input[type="text"],
+.field input[type="date"],
+.field select {
+width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text);
+padding: 8px 11px; border-radius: var(--r); font-family: var(--standard-font-family); font-size: 15px;
+outline: none; transition: border-color .14s, box-shadow .14s;
+}
+.field input:focus, .field select:focus { border-color: var(--accent-l); box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent-l) 16%, transparent); }
+
+/* ── Modal ── */
+#overlay { display: none; position: fixed; inset: 0; background: rgba(26,24,20,.60); backdrop-filter: blur(3px); z-index: 200; align-items: center; justify-content: center; }
+#overlay.open { display: flex; }
+#modal { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; width: 560px; max-width: 95vw; max-height: 88vh; display: flex; flex-direction: column; box-shadow: var(--shadow-md), 0 16px 48px rgba(0,0,0,.14); }
+#modal-head { padding: 18px 24px 14px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+#modal-head h2 { font-size: 18px; font-weight: 500; flex: 1; }
+#modal-body { padding: 22px 24px; overflow-y: auto; flex: 1; }
+#modal-foot { padding: 14px 24px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+
+/* ── Toasts ── */
+#toasts { position: fixed; bottom: 20px; right: 20px; display: flex; flex-direction: column; gap: 8px; z-index: 9999; pointer-events: none; }
+.toast { background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--accent-l); padding: 11px 16px; border-radius: var(--r); font-size: 14px; box-shadow: var(--shadow-md); animation: toastIn .18s ease; pointer-events: auto; }
+.toast.error { border-left-color: var(--danger); }
+@keyframes toastIn { from { transform: translateX(14px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ── Empty state ── */
+.empty-state { text-align: center; padding: 80px 20px; }
+.empty-state .eicon { font-size: 48px; opacity: .30; display: block; margin-bottom: 16px; }
+.empty-state h2 { font-size: 20px; font-weight: 300; font-style: italic; color: var(--text-2); margin-bottom: 8px; }
+.empty-state p  { font-size: 14px; color: var(--text-3); }
+
+/* ── Markdown/HTML-Ausgabe ── */
+.md-out h1,.md-out h2,.md-out h3 { color: var(--text); margin: 12px 0 6px; }
+.md-out h1 { font-size: 18px; } .md-out h2 { font-size: 16px; } .md-out h3 { font-size: 15px; }
+.md-out p  { margin-bottom: 8px; line-height: 1.75; font-size: 15px; }
+.md-out ul,.md-out ol { padding-left: 22px; margin-bottom: 10px; font-size: 15px; }
+.md-out li { margin-bottom: 4px; }
+.md-out code { font-family: var(--code-font-family); background: var(--bg); padding: 2px 6px; border-radius: 3px; font-size: 13px; border: 1px solid var(--border); }
+.md-out pre  { background: var(--bg); border: 1px solid var(--border); border-radius: var(--r); padding: 12px 14px; margin-bottom: 12px; overflow-x: auto; }
+.md-out pre code { background: none; border: none; padding: 0; }
+.md-out strong { font-weight: 600; }
+
+/* ── TinyMCE Zeichenformate ── */
+span.hinweis { background: var(--gold-l);    color: var(--gold);   padding: 0 3px; border-radius: 3px; }
+span.wichtig { background: var(--warm-l);    color: var(--warm);   padding: 0 3px; border-radius: 3px; }
+span.ok      { background: var(--accent-xl); color: var(--accent); padding: 0 3px; border-radius: 3px; }
+
+/* ── Misc ── */
+.row { display: flex; gap: 12px; } .col { flex: 1; min-width: 0; }
+.flex-end { display: flex; justify-content: flex-end; gap: 8px; }
+.text-sm { font-size: 13px; } .text-muted { color: var(--text-3); }
+.mt-8 { margin-top: 8px; }
+
+/* ── Responsive Sidebar ── */
+#sidebar-toggle { display: none; }
+
+@media (max-width: 768px) {
+  #app { position: relative; overflow: hidden; }
+  #sidebar { position: absolute; left: -290px; top: 0; bottom: 0; z-index: 100; transition: left .25s ease; }
+  #app.sidebar-open #sidebar { left: 0; box-shadow: 4px 0 20px rgba(0,0,0,.28); }
+  #sidebar-backdrop { display: none; position: absolute; inset: 0; background: rgba(0,0,0,.35); z-index: 99; }
+  #app.sidebar-open #sidebar-backdrop { display: block; }
+  #sidebar-toggle { display: inline-flex; margin-right: 6px; }
+  #topbar { padding: 0 12px; }
+  #content { padding: 16px 12px 40px; }
+}
+
+/* ── Thread-Dateibereich ── */
+.thread-files { margin-top: 24px; padding-top: 12px; border-top: 1px solid var(--border); }
+.file-list-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.file-list-table td { padding: 4px 8px 4px 0; vertical-align: middle; }
+.file-list-table td:first-child { word-break: break-all; }
+.file-list-table td:last-child { white-space: nowrap; }

@@ -1,0 +1,63 @@
+
+<div id="app">
+
+  <div id="main">
+    <div id="topbar">
+      <span id="topbar-title"></span>
+      <div id="topbar-right" style="display:flex;align-items:center;gap:8px">
+        <button class="btn btn-primary btn-sm" id="btn-new-thread" style="display:none">&#xFF0B; Neue Diskussion</button>
+      </div>
+    </div>
+    <div id="content"></div>
+  </div>
+
+</div>
+
+<!-- Modal: Neue / Diskussion bearbeiten -->
+<div id="overlay">
+  <div id="modal">
+    <div id="modal-head">
+      <h2 id="modal-title">Diskussion</h2>
+      <button id="modal-x" class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:16px">&#xD7;</button>
+    </div>
+    <div id="modal-body"></div>
+    <div id="modal-foot">
+      <button id="modal-cancel" class="btn btn-ghost">Abbrechen</button>
+      <button id="modal-ok"     class="btn btn-primary">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast-Benachrichtigungen -->
+<div id="toasts"></div>
+
+<script>
+$(document).ready(function() {
+  var sp  = new URLSearchParams(window.location.search);
+  var id  = sp.get('id');
+  if (typeof WRITABLE !== 'undefined' && WRITABLE) {
+    $('#btn-new-thread').show();
+  }
+  if (id) {
+    var backUrl = '';
+    var rawBt   = sp.get('backto') || '';
+    if (rawBt && /^\//.test(rawBt)) {
+      backUrl = rawBt;
+    } else {
+      try {
+        var ref = document.referrer;
+        if (ref) { var u = new URL(ref); if (u.origin === location.origin && u.href !== location.href) backUrl = ref; }
+      } catch(e) {}
+    }
+    if (!backUrl) backUrl = '_wiki.html';
+    $('#topbar-title').before(
+      '<a href="' + backUrl.replace(/"/g, '%22') + '" class="btn btn-ghost btn-sm iv-back-btn">&#8592; Zurück</a>'
+    );
+    loadThread(id);
+  } else if (typeof WRITABLE !== 'undefined' && WRITABLE) {
+    openThreadModal(null);
+  } else {
+    showEmpty();
+  }
+});
+</script>

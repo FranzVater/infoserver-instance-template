@@ -1,0 +1,53 @@
+-- infoserver-instance-template: Einträge der Instanz-Docs und der Beispiele
+--
+-- Ergänzt schema/seed.sql von infoserver-base, das nur die Docs von infoserver-base einträgt.
+-- Wird von new_instance.sh nach base.sql und seed.sql eingespielt; jeder Eintrag nur,
+-- wenn er fehlt (darf mehrfach laufen).
+--
+-- Gruppen: 2 = alle angemeldeten Benutzer, 2005000 = Portal-Admins,
+--          2005001 = Beispielgruppe (unten angelegt).
+
+SET search_path TO infoserver;
+
+-- Hilfsfunktion: is_docs-Eintrag anlegen, wenn er fehlt
+CREATE OR REPLACE FUNCTION pg_temp.add_doc(p_path text, p_title text, p_doctype text,
+      p_audience bigint, p_contribute bigint, p_upload bigint, p_publisher bigint, p_owner bigint,
+      p_istemplate boolean, p_pagetemplate text, p_skin text) RETURNS void AS $$
+   INSERT INTO infoserver.is_docs (path, title, doctype, audience, contribute, upload, publisher, owner,
+                                   istemplate, uuid, pagetemplate, skin)
+   SELECT p_path, p_title, p_doctype, p_audience, p_contribute, p_upload, p_publisher, p_owner,
+          p_istemplate, gen_random_uuid()::text, p_pagetemplate, p_skin
+   WHERE NOT EXISTS (SELECT 1 FROM infoserver.is_docs WHERE path = p_path);
+$$ LANGUAGE sql;
+
+-- Öffentliche Seiten und Skin der Instanz
+SELECT pg_temp.add_doc('public/de/site',      'Portal',                    'info', 1, NULL, 2005000, 2005000, 2005000, NULL, NULL,        'skin.site');
+SELECT pg_temp.add_doc('works/de/site',       'Seiten des Portals',        'info', 3, 2, 2, 2005000, 2005000, false, 'pt_wiki_1', 'skin.site');
+SELECT pg_temp.add_doc('public/de/skin.site', 'Skin Standard',             'skin', 1, 2005000, 2005000, 2005000, 2005000, NULL, NULL,     NULL);
+SELECT pg_temp.add_doc('works/de/skin.site',  'Skin Standard',             'skin', 1, NULL, NULL, 2005000, 2005000, NULL, NULL,           'skin.site');
+
+-- Seiten, die der Code erwartet
+SELECT pg_temp.add_doc('works/de/portal.issues',      'Vorgänge',             'info',    2, 2, NULL, 2005000, 2005000, NULL, 'pt_issues',   'skin.site');
+SELECT pg_temp.add_doc('works/de/portal.minutes',     'Protokolle',           'minutes', 2, 2, NULL, 2005000, 2005000, NULL, 'pt_minutes',  'skin.site');
+SELECT pg_temp.add_doc('works/de/portal.threads',     'Diskussionen',         'info',    2, 2, NULL, 2005000, 2005000, NULL, 'pt_threads',  'skin.site');
+SELECT pg_temp.add_doc('works/de/portal.todos',       'Meine Aufgaben',       'info',    2, NULL, NULL, 2005000, 2005000, NULL, 'pt_wiki_1', 'skin.site');
+SELECT pg_temp.add_doc('works/de/portal.todos.edit',  'Aufgabe bearbeiten',   'info',    2, 2, NULL, 2005000, 2005000, NULL, 'pt_wiki_1',   'skin.site');
+SELECT pg_temp.add_doc('works/de/site.mailtemplates', 'Mail-Vorlagen',        'info',    2005000, 2005000, 2005000, 2005000, 2005000, NULL, NULL, NULL);
+SELECT pg_temp.add_doc('works/de/site.pdftemplates',  'PDF-Vorlagen',         'info',    2005000, 2005000, 2005000, 2005000, 2005000, NULL, NULL, NULL);
+
+-- Vorlagen für neue Seiten (UserGroupPage, UserPage, neue Infoseiten)
+SELECT pg_temp.add_doc('works/de/template.group',     'Gruppenseite - Vorlage',  'group', 2005000, 2005000, 2005000, 2005000, 2005000, true, 'pt_desktop_1', 'skin.site');
+SELECT pg_temp.add_doc('works/de/template.userpage',  'Benutzerseite - Vorlage', 'user',  2005000, 2005000, 2005000, 2005000, 2005000, true, 'pt_desktop_1', 'skin.site');
+SELECT pg_temp.add_doc('works/de/template.info',      'Info-Seite - Vorlage',    'info',  2005000, 2005000, 2005000, 2005000, 2005000, true, 'pt_wiki_1',    'skin.site');
+
+-- Beispiele (nur für angemeldete Benutzer)
+SELECT pg_temp.add_doc('works/de/beispiel.index',     'Beispiele',            'info', 2, 2005000, NULL, 2005000, 2005000, NULL, 'pt_wiki_1', 'skin.site');
+SELECT pg_temp.add_doc('works/de/beispiel.infoseite', 'Beispiel: Infoseite',  'info', 2, 2005000, 2005000, 2005000, 2005000, NULL, 'pt_wiki_1', 'skin.site');
+SELECT pg_temp.add_doc('works/de/beispiel.buch',      'Beispielbuch',         'info', 2, 2005000, NULL, 2005000, 2005000, NULL, 'pt_book_1', 'skin.site');
+
+-- Beispielgruppe; Mitglieder, Gruppenseite, Diskussion, Protokoll und Comlog legt
+-- tools/create_examples.js an
+INSERT INTO is_usergroups (ugid, name, descr, nickname, uuid)
+SELECT 2005001, 'beispielgruppe', 'Beispielgruppe', 'Beispielgruppe', gen_random_uuid()::text
+WHERE NOT EXISTS (SELECT 1 FROM is_usergroups WHERE ugid = 2005001);
+SELECT setval('is_usergroups_ugid_seq', GREATEST((SELECT max(ugid) FROM is_usergroups), 2005001));

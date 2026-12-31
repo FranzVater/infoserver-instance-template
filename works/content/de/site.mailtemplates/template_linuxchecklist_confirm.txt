@@ -1,0 +1,15 @@
+Subject:Bitte bestätigen Sie Ihre Angaben zur Linux-Umstiegs-Checkliste
+
+Vielen Dank für Ihre Angaben zur Windows-zu-Linux-Entscheidungs-Checkliste
+von __PORTAL_TITLE__!
+
+Damit Ihre Angaben gültig gespeichert werden, bestätigen Sie bitte per Klick
+auf folgenden Link:
+
+$formdata(confirmurl)
+
+Falls Sie diese Checkliste nicht selbst ausgefüllt haben, können Sie diese
+Mail einfach ignorieren.
+
+Viele Grüße
+__PORTAL_TITLE__

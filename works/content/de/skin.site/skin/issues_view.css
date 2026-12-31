@@ -1,0 +1,281 @@
+/*
+ * issues_view.css
+ * CSS für die server-seitig gerenderte Issue-Einzelansicht (IssuesSingle).
+ * Verwendet von pt_issues_view.html.
+ * Design-Tokens kommen aus corporate.css (über screen.css).
+ * Die p-* Klassen aus minutes_view.css werden mitgenutzt.
+ */
+
+/* ── Wrapper ── */
+.is-view {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 0 60px;
+}
+
+/* ── Issue-Header ── */
+.is-header {
+  border-bottom: 3px solid var(--accent);
+  padding-bottom: 24px;
+  margin-bottom: 28px;
+}
+
+.is-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Status-Badge */
+.status-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size:0.625rem;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.status-open   { background: var(--accent-xl); color: var(--accent-text); }
+.status-closed { background: #e8e4de;           color: var(--text-3); }
+
+/* Gesperrt-Indikator */
+.is-locked-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-family: var(--mono);
+  font-size:0.625rem;
+  background: var(--gold-l);
+  color: var(--gold);
+  border: 1px solid rgba(122,86,0,.25);
+}
+
+.is-kind {
+  font-family: var(--mono);
+  font-size:0.625rem;
+  color: var(--text-3);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.is-created {
+  font-family: var(--mono);
+  font-size:0.625rem;
+  color: var(--text-3);
+  margin-left: auto;
+}
+
+/* ── Offene Todos (Zusammenfassung oben) ── */
+.is-open-todos {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.is-open-todos-title {
+  font-family: var(--mono);
+  font-size:0.625rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  padding: 10px 16px 8px;
+  background: #fafaf8;
+  border-bottom: 1px solid var(--border);
+}
+
+.is-open-todos .p-todo-row {
+  padding: 7px 16px;
+  border-bottom: 1px solid rgba(191,185,176,.4);
+}
+.is-open-todos .p-todo-row:last-child { border-bottom: none; }
+
+/* Chunk-Bezeichnung in der Zusammenfassung */
+.p-todo-chunk {
+  font-family: var(--mono);
+  font-size:0.625rem;
+  color: var(--text-3);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+/* ── Sachstands-Timeline ── */
+.is-timeline {
+  margin-top: 4px;
+}
+
+.is-entry {
+  position: relative;
+  padding: 0 0 20px 28px;
+}
+
+.is-entry::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 20px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+
+.is-entry:last-child::before { display: none; }
+
+.is-dot {
+  position: absolute;
+  left: 4px;
+  top: 10px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent-l);
+}
+
+.is-dot.latest { background: var(--accent-l); }
+
+/* ── Sachstand-Karte ── */
+.is-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+}
+
+.is-card-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  background: #fafaf8;
+  border-bottom: 1px solid var(--border);
+}
+
+.is-num {
+  font-family: var(--mono);
+  font-size:0.625rem;
+  color: var(--accent-l);
+  flex-shrink: 0;
+}
+
+.is-card-title {
+  flex: 1;
+  font-size:0.8125rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.is-card-date {
+  font-family: var(--mono);
+  font-size:0.625rem;
+  color: var(--text-3);
+  flex-shrink: 0;
+}
+
+.is-card-body {
+  padding: 10px 14px;
+  font-size:0.875rem;
+  line-height: 1.7;
+  color: var(--text-2);
+}
+
+/* ── Todos innerhalb eines Sachstands ── */
+.is-entry .p-todos { margin-left: 0; padding: 0 14px 10px; }
+
+.p-todo-row.done .p-todo-task {
+  text-decoration: line-through;
+  color: var(--text-3);
+}
+
+.p-todo-box.checked {
+  background: var(--accent-xl);
+  border-color: var(--accent-l);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size:0.625rem;
+  font-weight: bold;
+}
+
+/* ── Gruppen-Listen-Einbettung (IssuesGroupList) ── */
+ul.issues-group-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+ul.issues-group-list li {
+  padding: 4px 0;
+}
+
+ul.issues-group-list .issue-status {
+  font-size:0.6875rem;
+  font-family: var(--mono);
+  margin-left: 6px;
+}
+
+ul.issues-group-list .issue-status-open   { color: var(--accent-l); }
+ul.issues-group-list .issue-status-closed { color: var(--text-3); }
+
+/* ── View-Toolbar ── */
+.iv-toolbar {
+  background: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  margin-bottom: 16px;
+  border-radius: 6px;
+}
+
+.iv-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 4px;
+  font-family: sans-serif;
+  font-size:0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: none;
+  background: var(--accent-xl);
+  color: var(--accent);
+  text-decoration: none;
+  transition: background .14s;
+  white-space: nowrap;
+  line-height: 1.4;
+}
+
+.iv-btn:hover { background: var(--accent-hover); color: var(--accent); }
+
+.iv-btn-print {
+  margin-left: auto;
+  background: #e8e4de;
+  color: #333;
+}
+
+.iv-btn-print:hover { background: #d4cfc8; color: #111; }
+
+/* ── Druckansicht ── */
+@media print {
+  .iv-toolbar { display: none !important; }
+  .is-header  { break-after: avoid; }
+  .is-entry   { break-inside: avoid; }
+  .p-footer   { break-inside: avoid; }
+  .p-title    { color: #000 !important; }
+  .is-header  { border-bottom-color: #000 !important; }
+  .p-footer   { border-top-color: #000 !important; }
+  .p-intro    { background: #f0f0f0 !important; }
+  .pill       { border: 1px solid #bbb !important; background: #f0f0f0 !important; color: #333 !important; }
+}

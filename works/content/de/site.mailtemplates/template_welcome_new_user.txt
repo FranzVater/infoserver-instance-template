@@ -1,0 +1,22 @@
+Subject: Willkommen bei __PORTAL_TITLE__
+
+$formdata(salutation)
+
+wir haben dir einen Zugang zu unserem Portal angelegt.
+
+Die Adresse lautet: https://__DOMAIN__
+
+Deine E-Mail-Adresse ist hier hinterlegt. Ein Passwort erhältst du, wenn du
+auf den Anmeldebutton oben rechts klickst und dann den Link
+"Passwort vergessen" aufrufst; die Zugangsdaten (Login-Name und Passwort)
+werden an die hinterlegte Adresse geschickt.
+
+Deine persönlichen Daten änderst du nach der Anmeldung unter "Mein Profil".
+Dort findest du auch die Schaltfläche "Passwort ändern" und kannst dir eine
+eigene Startseite anlegen.
+
+Dein Zugang ist auf öffentliche Inhalte und die Inhalte deiner Gruppen
+beschränkt.
+
+Viele Grüße
+__PORTAL_TITLE__

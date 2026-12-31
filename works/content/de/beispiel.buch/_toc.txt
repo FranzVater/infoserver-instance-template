@@ -1,0 +1,8 @@
+title: Beispielbuch
+descr: Ein Buch aus mehreren Seiten
+publisher: __PORTAL_TITLE__
+
+Einleitung
+  beispiel.buch/kapitel_1.html | Was ist ein Buch?
+Bearbeiten
+  beispiel.buch/kapitel_2.html | Kapitel anlegen und ordnen

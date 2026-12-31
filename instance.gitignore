@@ -1,0 +1,10 @@
+# Geheimnisse und Laufzeitdaten der Instanz
+siteadmin/config/server.ini
+siteadmin/config/instance
+siteadmin/config/server_secret
+log/
+tmp/
+
+# Hochgeladene Dateien und Cloud-Ordner
+works/content/de/*/files/
+works/content/de/*/cloud/

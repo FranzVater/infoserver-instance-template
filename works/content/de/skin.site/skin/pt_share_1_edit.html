@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+
+<html>
+   <head>
+      <meta charset="UTF-8">
+      <title>#[DocTitle]#</title>
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      #[GetProcessingInfo -format meta]#
+      #[WikiEditorHeadScripts]#
+      #[WikiEditorHeadStyles]#
+
+      #[StyleControl]#
+   </head>
+
+   <body>
+      <div class="container">
+         <div class="editor-docfiles-panel">
+            #[DocFiles]#
+         </div>
+         <div class="editor-form-area">
+            <div class="editor-docpath">#[ThisDocName]#</div>
+            #[WikiEditorBegin]##[Content]##[WikiEditorEnd]#
+         </div>
+      </div>
+
+      #[WikiEditorBodyScript]#
+   </body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "instance": "__INSTANCE__",
+  "base": "https://github.com/FranzVater/infoserver-base.git",
+  "modules": []
+}

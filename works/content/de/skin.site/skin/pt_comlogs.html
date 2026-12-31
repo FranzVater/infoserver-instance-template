@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+
+<html lang="de">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>#[DocTitle]#</title>
+      <link rel="stylesheet" href="../../wikipage/#[ThisTemplate]#/skin/screen.css?v=20261025"   type="text/css" media="screen">
+      <link rel="stylesheet" href="../../wikipage/#[ThisTemplate]#/skin/minutes.css"  type="text/css">
+      <link rel="stylesheet" href="../../wikipage/#[ThisTemplate]#/skin/print.css?v=20261025"    type="text/css" media="print">
+      <link rel="icon"       href="../../wikipage/#[ThisTemplate]#/skin/favicon.png" type="image/png" sizes="64x64">
+      <link rel="apple-touch-icon" href="../../wikipage/#[ThisTemplate]#/skin/apple-touch-icon.png">
+
+   #[GetProcessingInfo -format meta]#
+      <meta name="keywords"    content="#[Keywords]#">
+      <meta name="title"       content="#[DocTitle]#">
+      <meta name="description" content="#[DocTitle]#">
+
+      <script src="/public/js/jquery/jquery.js"></script>
+      <script src="/public/js/jquery/jquery-ui.js"></script>
+      <script src="/public/js/videt/datepicker_de.js"></script>
+      <link rel="stylesheet" href="/public/js/jquery/css/jquery-ui.css" type="text/css" media="screen">
+      <link href="/public/js/chosen/chosen.css" rel="stylesheet">
+      <script src="/public/js/chosen/chosen.jquery.min.js"></script>
+      <script src="/public/js/videt/wiki_helpers.js"></script>
+      <script src="/public/js/videt/todo_overlay.js"></script>
+      <script src="/public/js/tinymce/tinymce.min.js"></script>
+
+      #[StyleControl]#
+   </head>
+
+<body>
+   <header>
+      <img class="logo" src="/coop/works/de/wikipage/skin.site/skin/logo.png" alt="logo">
+      <span class="site-title">__PORTAL_TITLE__</span>
+      <form class="search-form" action="#[URLBase]#/works/de/wikipage/portal.suche/_wiki.html" method="get">
+         <label for="searchfor">Suche:</label>
+         <input type="text" id="searchfor" name="q">
+      </form>
+
+   #[UserWidget]#
+   </header>
+
+   <main>
+      <aside class="leftnavi">
+         #[NavigationDynamic]#
+         #[NavigationLeft]#
+      </aside>
+
+      <section class="content">
+         #[SessionMessage]#
+         #[Content]#
+      </section>
+
+      <aside class="side">
+         #[Sidenotes]#
+         #[SidekicksShow -select wiki]#
+      </aside>
+   </main>
+
+   <footer class="footer">
+      <div class="footer-left">
+         <span class="footer-text">#[ThisDocName]#</span>
+         #[PageInfoButton]#
+         #[PageFunctions]#
+      </div>
+      <div class="footer-center">
+         <a href="#[URLBase]#/public/de/pages/site/impressum.html">Impressum</a>
+         <a href="#[URLBase]#/public/de/pages/site/haftungsausschluss.html">Haftungsausschluss</a>
+         <a href="#[URLBase]#/public/de/pages/site/datenschutz.html">Datenschutz</a>
+      </div>
+      <div class="footer-right">
+         <span>#[Copyright]#</span>
+      </div>
+   </footer>
+
+<style>
+/* ── Comlogs-spezifische Styles ─────────────────────────────────── */
+
+/* Kontaktart-Badge */
+.ctype-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-family: var(--code-font-family, monospace);
+  font-size:0.625rem;
+  letter-spacing: .06em;
+  background: var(--accent-xl);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.stype-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-family: var(--code-font-family, monospace);
+  font-size:0.625rem;
+  letter-spacing: .06em;
+  background: #e8e4de;
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+/* Todo-Panel */
+.todo-panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 18px;
+  overflow: visible;
+  box-shadow: var(--shadow);
+}
+.todo-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  background: #fafaf8;
+  border-bottom: 1px solid var(--border);
+  border-radius: var(--r) var(--r) 0 0;
+  cursor: pointer;
+  user-select: none;
+  overflow: hidden;
+}
+.todo-panel-head .panel-label {
+  font-family: var(--code-font-family, monospace);
+  font-size:0.625rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  flex: 1;
+}
+.todo-panel-head .panel-count {
+  font-family: var(--code-font-family, monospace);
+  font-size:0.6875rem;
+  color: var(--text-3);
+}
+.todo-panel-head .panel-toggle {
+  font-size:0.75rem;
+  color: var(--text-3);
+  transition: transform .2s;
+}
+.todo-panel-head.collapsed .panel-toggle { transform: rotate(-90deg); }
+.todo-panel-body { padding: 0; }
+
+/* Todo-Zeile */
+.todo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(191,185,176,.5);
+  transition: background .12s;
+}
+.todo-row:last-child { border-bottom: none; border-radius: 0 0 var(--r) var(--r); }
+.todo-row:hover { background: var(--bg); }
+.todo-row.done { opacity: .60; }
+.todo-row.dragging { opacity: .35; background: var(--bg); }
+.todo-row.drag-over { border-top: 2px solid var(--accent); }
+.todo-drag-handle { cursor: grab; color: var(--text-3); font-size:0.8125rem; flex: 0 0 auto; padding: 0 2px; user-select: none; }
+.todo-drag-handle:active { cursor: grabbing; }
+
+.todo-task   { flex: 1; font-size:0.8125rem; color: var(--text); }
+.todo-person { font-size:0.6875rem; color: var(--text-3); font-family: var(--code-font-family, monospace); }
+.todo-due    { font-size:0.6875rem; color: var(--text-3); font-family: var(--code-font-family, monospace); flex: 0 0 auto; }
+.todo-due.overdue { color: var(--danger); }
+.todo-chunk  { font-size:0.625rem; color: var(--text-3); font-family: var(--code-font-family, monospace); max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.todo-state-badge { font-size:0.625rem; padding: 1px 6px; border-radius: 8px; background: var(--accent-xl); color: var(--accent); font-family: var(--code-font-family, monospace); flex: 0 0 auto; }
+.todo-priority    { font-size:0.625rem; color: var(--gold); font-family: var(--code-font-family, monospace); flex: 0 0 auto; }
+.todo-edit-btn, .todo-view-btn {
+  flex: 0 0 auto;
+  background: transparent;
+  border: none;
+  color: var(--text-3);
+  cursor: pointer;
+  font-size:0.75rem;
+  padding: 2px 4px;
+  opacity: .5;
+  text-decoration: none;
+  transition: opacity .15s;
+}
+.todo-row:hover .todo-edit-btn,
+.todo-row:hover .todo-view-btn { opacity: 1; }
+
+/* Timeline */
+.timeline { margin-top: 8px; }
+.tl-entry {
+  position: relative;
+  padding: 0 0 18px 28px;
+}
+.tl-entry::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 22px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border);
+}
+.tl-entry:last-child::before { display: none; }
+.tl-dot {
+  position: absolute;
+  left: 4px;
+  top: 12px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  border: 2px solid var(--accent-l);
+}
+.tl-dot.latest { background: var(--accent-l); }
+.tl-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.tl-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: #fafaf8;
+  border-bottom: 1px solid var(--border);
+}
+.tl-num    { font-family: var(--code-font-family, monospace); font-size:0.625rem; color: var(--accent-l); }
+.tl-title  { flex: 1; font-size:0.8125rem; color: var(--text); font-weight: 500; }
+.tl-date   { font-family: var(--code-font-family, monospace); font-size:0.625rem; color: var(--text-3); }
+.tl-body   { padding: 10px 12px; }
+.tl-body .cpreview { font-size:0.8125rem; }
+.tl-body .empty { color: var(--text-3); font-style: italic; font-size:0.75rem; }
+.tl-meta   { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 12px 10px; }
+.tl-todo-pills { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px 12px 8px; border-top: 1px solid var(--border); }
+
+/* Timeline-Bearbeitungsform */
+.tl-edit-form { padding: 12px; background: var(--bg); }
+.tl-edit-head {
+  display: flex; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 10px; padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.tl-edit-head .tef { flex: 1; min-width: 180px; display: flex; flex-direction: column; gap: 3px; }
+.tl-edit-head label { font-size:0.625rem; color: var(--text-3); text-transform: uppercase; letter-spacing: .08em; }
+.tl-edit-head select, .tl-edit-head input[type=text] { font-size:0.8125rem; }
+
+/* Neuer Kontakt */
+.new-chunk-zone {
+  margin-top: 4px;
+  padding: 20px;
+  border: 2px dashed var(--border);
+  border-radius: var(--r);
+  text-align: center;
+  color: var(--text-3);
+  cursor: pointer;
+  font-size:0.8125rem;
+  transition: border-color .15s, color .15s, background .15s;
+}
+.new-chunk-zone:hover { border-color: var(--accent-l); color: var(--accent); background: var(--accent-xl); }
+.new-chunk-editor {
+  margin-top: 4px;
+  background: var(--surface);
+  border: 1px solid var(--accent-l);
+  border-radius: var(--r);
+  overflow: hidden;
+  box-shadow: 0 0 0 3px rgba(46,125,86,.10);
+}
+.new-chunk-editor .nce-head {
+  padding: 8px 12px;
+  background: #fafaf8;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--code-font-family, monospace);
+  font-size:0.625rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--accent-l);
+}
+.new-chunk-editor .nce-body { padding: 12px; }
+
+/* ── Dateiablage (pro Kontakt-Eintrag, innerhalb der tl-card) ──── */
+.tl-files { border-top: 1px solid var(--border); }
+.files-head {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 12px; font-size:0.625rem;
+}
+.files-label {
+  font-family: var(--code-font-family, monospace); font-size:0.625rem;
+  letter-spacing: .1em; text-transform: uppercase; color: var(--text-3); flex: 1;
+}
+.files-list { padding: 0 0 4px; }
+.file-row {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 12px; font-size:0.8125rem;
+}
+.file-name { flex: 1; color: var(--accent); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file-name:hover { text-decoration: underline; }
+.file-size { font-family: var(--code-font-family, monospace); font-size:0.625rem; color: var(--text-3); flex: 0 0 auto; }
+.file-del  { flex: 0 0 auto; background: transparent; border: none; color: var(--text-3);
+             cursor: pointer; font-size:0.8125rem; padding: 1px 4px; opacity: 0; transition: opacity .12s; }
+.file-row:hover .file-del { opacity: 1; }
+.file-del:hover { color: var(--danger); }
+.file-insert { flex: 0 0 auto; background: transparent; border: none; color: var(--text-3);
+             cursor: pointer; font-size:0.8125rem; padding: 1px 4px; opacity: 0; transition: opacity .12s; }
+.file-row:hover .file-insert { opacity: 1; }
+.file-insert:hover { color: var(--accent); }
+.files-empty { padding: 4px 12px 8px; font-size:0.75rem; color: var(--text-3); font-style: italic; }
+.files-upload-btn { cursor: pointer; }
+
+/* ── Navigation-Layout ───────────────────────────────────────── */
+#cl-app    { display: flex; flex-direction: column; }
+#cl-nav    { display: flex; flex-direction: column; }
+#cl-editor { display: flex; flex-direction: column; }
+
+#cl-ctx-bar {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 16px; border-bottom: 1px solid var(--border);
+  background: var(--surface); flex-wrap: wrap;
+}
+.cl-bar-label {
+  font-size:0.6875rem; color: var(--text-3);
+  font-family: var(--code-font-family, monospace); white-space: nowrap;
+}
+.cl-ctx-chip {
+  display: inline-flex; align-items: center; padding: 4px 12px;
+  border-radius: 12px; font-size:0.75rem; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  transition: background .12s, color .12s, border-color .12s;
+}
+.cl-ctx-chip.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.cl-ctx-chip:hover:not(.active) { background: var(--accent-xl); border-color: var(--accent-l); }
+
+#cl-panels { display: flex; min-height: 480px; }
+#cl-left   { width: 320px; flex-shrink: 0; border-right: 1px solid var(--border); display: flex; flex-direction: column; }
+#cl-right  { flex: 1; padding: 16px 20px; overflow-y: auto; }
+
+#cl-tabs   { display: flex; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.cl-tab    { padding: 7px 10px; font-size:0.6875rem; cursor: pointer; color: var(--text-3);
+             border-bottom: 2px solid transparent; transition: color .12s, border-color .12s; white-space: nowrap; flex: 1; text-align: center; }
+.cl-tab:hover { color: var(--text); }
+.cl-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+#cl-search-wrap { padding: 7px 8px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+#cl-q { width: 100%; box-sizing: border-box; font-size:0.75rem; padding: 5px 8px;
+        border: 1px solid var(--border); border-radius: 4px;
+        background: var(--bg); color: var(--text); }
+#cl-q:focus { outline: none; border-color: var(--accent-l); }
+
+#cl-partner-list { flex: 1; overflow-y: auto; }
+.cl-partner { padding: 8px 12px; cursor: pointer; border-bottom: 1px solid rgba(191,185,176,.25);
+              display: flex; align-items: center; gap: 6px; transition: background .1s; }
+.cl-partner:hover { background: var(--bg); }
+.cl-partner.active { background: var(--accent-xl); }
+.cl-partner-name  { flex: 1; font-size:0.8125rem; color: var(--text);
+                    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-partner-count { font-family: var(--code-font-family, monospace); font-size:0.625rem;
+                    color: var(--text-3); background: var(--bg); padding: 1px 6px;
+                    border-radius: 8px; border: 1px solid var(--border); flex-shrink: 0; }
+
+#cl-right-head { display: flex; align-items: center; gap: 8px; margin-bottom: 14px; }
+.cl-right-title { flex: 1; font-size:0.9375rem; font-weight: 500; color: var(--text); }
+
+.cl-comlog-row { padding: 10px 14px; background: var(--surface); border: 1px solid var(--border);
+                 border-radius: var(--r); margin-bottom: 8px; cursor: pointer;
+                 transition: box-shadow .12s, border-color .12s; }
+.cl-comlog-row:hover { border-color: var(--accent-l); box-shadow: 0 2px 8px rgba(0,0,0,.08); }
+.cl-comlog-meta { font-family: var(--code-font-family, monospace); font-size:0.625rem;
+                  color: var(--text-3); display: flex; gap: 12px; margin-top: 4px; }
+
+#cl-right-foot { margin-top: 14px; }
+.cl-empty { padding: 32px 0; text-align: center; color: var(--text-3);
+            font-style: italic; font-size:0.8125rem; }
+.cl-hint  { padding: 60px 0; text-align: center; color: var(--text-3); font-size:0.8125rem; }
+
+/* ── Comlog-Header */
+.comlog-hdr {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  box-shadow: var(--shadow);
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+.comlog-hdr-top-bar {
+  background: var(--accent);
+  padding: 16px 20px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+.comlog-hdr-subject { flex: 1; font-size:1.125rem; font-weight: 600; color: #fff; line-height: 1.2; }
+.comlog-hdr-body { padding: 10px 20px 14px; }
+.comlog-hdr-meta { font-family: var(--code-font-family, monospace); font-size:0.625rem; color: var(--text-3); }
+
+/* Breiter Inhalt (z.B. Tabellen) im Fließtext auf schmalen Bildschirmen
+   selbst scrollen lassen, statt das Layout zu sprengen. */
+.md-out { max-width: 100%; overflow-x: auto; }
+</style>
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  STAMMDATEN – vom Infoserver eingebettet
+// ══════════════════════════════════════════════════════════════════
+
+#[ComlogSelectLists]#
+
+// ══════════════════════════════════════════════════════════════════
+//  CONFIG & HELPERS
+// ══════════════════════════════════════════════════════════════════
+
+var API = '/ajax/v1.0';
+
+function uid() {
+  // UUID (wie is_docs.uuid); crypto statt Math.random
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  var h = Array.from(b).map(function(x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+
+function today() { return new Date().toISOString().slice(0, 10); }
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function mdHtml(text) {
+  if (!text || !text.trim()) return '';
+  if (/^\s*</.test(text)) return text;
+  return text;
+}
+
+var TINYMCE_BASE = '/public/js/tinymce';
+
+function tinyConfig(extra) {
+  return $.extend({
+    base_url:     TINYMCE_BASE,
+    suffix:       '.min',
+    license_key:  'gpl',
+    promotion:    false,
+    menubar:      false,
+    // Der Resize-Griff hängt bei TinyMCE an der Statusleiste — bei
+    // statusbar:false verschwindet er ebenfalls. Statusleiste daher an
+    // lassen, aber elementpath ausblenden, damit nur der Griff übrig bleibt.
+    statusbar:    true,
+    elementpath:  false,
+    resize:       true,
+    plugins:      'lists link table',
+    toolbar:      'bold italic underline | bullist numlist | blocks styles | link | table | removeformat',
+    block_formats:'Absatz=p; Überschrift 1=h1; Überschrift 2=h2; Überschrift 3=h3; Vorformatiert=pre',
+    style_formats: [{ title: 'Zeichenformate', items: [
+      { title: 'Code',         inline: 'code' },
+      { title: 'Markiert',     inline: 'mark' },
+      { title: 'Hinweis',      inline: 'span', classes: 'hinweis' },
+      { title: 'Wichtig',      inline: 'span', classes: 'wichtig' },
+      { title: 'OK',           inline: 'span', classes: 'ok' }
+    ]}],
+    height:      220,
+    skin:        'oxide',
+    content_css: ['/public/js/tinymce/skins/content/default/content.min.css',
+                  '/coop/works/de/wikipage/skin.site/skin/minutes.css']
+  }, extra || {});
+}
+
+function toast(msg, type) {
+  var t = $('<div class="toast ' + (type||'') + '">').text(msg);
+  $('#toasts').append(t);
+  setTimeout(function() { t.fadeOut(300, function() { t.remove(); }); }, 2800);
+}
+
+function fmtDate(d) {
+  if (!d) return '—';
+  return d.slice(0, 10);
+}
+
+function listName(listKey, symbol) {
+  var e = (LISTS[listKey]||[]).find(function(x){ return x.symbol===symbol; });
+  return e ? e.name : symbol;
+}
+
+function subjectTypeLabel(t) {
+  return {person:'Person', ou:'Organisation', usergroup:'Benutzergruppe', peergroup:'Peergroup'}[t] || t;
+}
+
+function initChosenSingle(selector) {
+  $(selector).chosen({ allow_single_deselect: false, no_results_text: 'Nicht gefunden', width: '100%' });
+}
+
+function mkOpts(list, cur) {
+  var o = '<option value=""></option>';
+  (list||[]).forEach(function(e) {
+    o += '<option value="'+esc(e.symbol)+'"'+(String(e.symbol)===String(cur)?' selected':'')+'>'+esc(e.name)+'</option>';
+  });
+  return o;
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════════
+
+var S = {
+  list:       [],
+  listLoaded: false,
+  current:    null,
+  draft:      null,
+  saving:     false
+};
+
+var PAGE_SIZE = 100;
+
+function newComlog() {
+  return { id: uid(), subjectType: 'person', subjectId: '',
+           audience: '', contribute: '', publisher: '', chunks: [] };
+}
+
+function newChunkDraft() {
+  return { id: uid(), title: '', text: '', contactType: '',
+           todos: [], appointments: [] };
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  API
+// ══════════════════════════════════════════════════════════════════
+
+function apiGet(stub, doc, item, params) {
+  return $.ajax({ url: API+'/'+stub+'/'+doc+(item?'/'+item:''),
+    method: 'GET', data: params||{} });
+}
+// Antworten mit Result ERROR (HTTP 200) als Fehler behandeln; sonst gälte z.B. ein
+// abgelehntes Speichern als erfolgreich. xhr.result enthält die Antwort (Conflict usw.).
+function apiResult(req) {
+  return req.then(function(res) {
+    if (res && res.Result === 'ERROR')
+      return $.Deferred().reject({ responseText: JSON.stringify(res), status: 200, result: res });
+    return res;
+  });
+}
+// Speichern abgelehnt, weil jemand anderes inzwischen gespeichert hat (version, lib/ajax/*.js)
+function handleConflict(xhr, reload) {
+  if (!(xhr && xhr.result && xhr.result.Conflict)) return false;
+  if (confirm(xhr.result.Message + '\n\nNeu laden? Deine ungespeicherten Änderungen gehen dabei verloren.\n'
+            + '(Abbrechen: Seite bleibt, Änderungen z.B. herauskopieren)')) reload();
+  return true;
+}
+function apiPut(stub, doc, item, data) {
+  return apiResult($.ajax({ url: API+'/'+stub+'/'+doc+'/'+item, method: 'PUT',
+    contentType: 'application/json', data: JSON.stringify(data) }));
+}
+function apiPatch(stub, doc, item, data) {
+  return apiResult($.ajax({ url: API+'/'+stub+'/'+doc+'/'+item, method: 'PATCH',
+    contentType: 'application/json', data: JSON.stringify(data) }));
+}
+function apiDelete(stub, doc, item, queryParams) {
+  var url = API+'/'+stub+'/'+doc+'/'+item;
+  if (queryParams) url += '?'+$.param(queryParams);
+  return apiResult($.ajax({ url: url, method: 'DELETE' }));
+}
+
+function save(comlog) {
+  if (!comlog) return $.Deferred().resolve();
+  // läuft schon ein Speichern: danach speichern (mit der dann neuen version), sonst gälte es als Konflikt
+  if (S.saving && S.saveReq) return S.saveReq.then(function() { return save(comlog); });
+  S.saving = true;
+  return S.saveReq = apiPut('comlogs', DOC, comlog.id, comlog)
+    .done(function(res) {
+      S.saving = false;
+      if (res && res.version) comlog.version = res.version;
+      updateNavComlogList(comlog);
+    })
+    .fail(function(xhr) {
+      S.saving = false;
+      if (handleConflict(xhr, function() { loadById(comlog.id); })) return;
+      var msg = 'Speichern fehlgeschlagen';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      toast(msg, 'error');
+    });
+}
+
+function loadById(id) {
+  return apiGet('comlogs', DOC, id).done(function(res) {
+    if (res && res.Records && res.Records.length) {
+      S.current = res.Records[0];
+      S.draft   = null;
+      renderView();
+    }
+  });
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════════════════════════════════════
+
+var NAV = {
+  contexts:      [],
+  activeCtx:     null,
+  tab:           'person',
+  q:             '',
+  partners:      [],
+  allSubjects:   [],
+  activePartner: null,
+  comlogs:       [],
+  ctxComlogs:    [],   // alle Comlogs des gewählten "Kommuniziere als"-Kontexts
+};
+
+function showNav() {
+  $('#cl-nav').show();
+  $('#cl-editor').hide();
+}
+
+function showEditor() {
+  $('#cl-nav').hide();
+  $('#cl-editor').show();
+}
+
+function initNav(publisherHint) {
+  $.ajax({ url: API + '/comlogs/contexts' }).done(function(res) {
+    NAV.contexts = (res && res.Records) || [];
+    // Pre-select context from URL ?publisher= param, fallback to first
+    var hint = publisherHint ? String(publisherHint) : null;
+    NAV.activeCtx = (hint && NAV.contexts.find(function(c){ return String(c.id) === hint; }))
+                    || NAV.contexts[0] || null;
+    renderCtxBar();
+    refreshPartners();
+    loadCtxComlogs();
+  });
+}
+
+// Alle Comlogs des aktiven Kontexts (ohne Partner-Auswahl) laden und rechts anzeigen
+var _ctxReq = 0;
+function loadCtxComlogs() {
+  NAV.ctxComlogs = [];
+  if (!NAV.activeCtx) { renderComlogList(); return; }
+  var req = ++_ctxReq;
+  if (!NAV.activePartner) $('#cl-comlog-list').html('<div class="cl-hint">Lade&#x2026;</div>');
+  $.ajax({ url: API + '/comlogs/comlogs', data: { publisher: NAV.activeCtx.id, limit: 500 } }).done(function(res) {
+    if (req !== _ctxReq) return;   // inzwischen anderer Kontext gewählt
+    NAV.ctxComlogs = (res && res.Records) || [];
+    renderComlogList();
+  });
+}
+
+function renderCtxBar() {
+  var html = '';
+  NAV.contexts.forEach(function(c) {
+    var act  = (NAV.activeCtx && NAV.activeCtx.id === c.id) ? ' active' : '';
+    var icon = c.type === 'person' ? '&#x1F464;' : (c.type === 'usergroup' ? '&#x1F465;' : '&#x1F517;');
+    html += '<span class="cl-ctx-chip'+act+'" data-ctx-id="'+esc(c.id)+'" data-ctx-type="'+esc(c.type)+'">'+icon+' '+esc(c.name)+'</span>';
+  });
+  $('#cl-ctx-chips').html(html);
+}
+
+function refreshPartners() {
+  if (!NAV.activeCtx) { renderPartnerList(); return; }
+
+  var params = { publisher: NAV.activeCtx.id, type: NAV.tab === 'group' ? 'usergroup' : NAV.tab };
+  if (NAV.q) params.q = NAV.q;
+
+  var partnersReq = $.ajax({ url: API + '/comlogs/partners', data: params });
+
+  var stype    = NAV.tab === 'group' ? 'usergroup' : NAV.tab;
+  var subjReq  = $.ajax({ url: API + '/comlogs/subjects', data: { type: stype, q: NAV.q || undefined } });
+  var peerReq  = NAV.tab === 'group'
+    ? $.ajax({ url: API + '/comlogs/subjects', data: { type: 'peergroup', q: NAV.q || undefined } })
+    : $.Deferred().resolve({ Records: [] });
+
+  $.when(partnersReq, subjReq, peerReq).done(function(pRes, sRes, pgRes) {
+    NAV.partners = (pRes && pRes.Records) || (pRes[0] && pRes[0].Records) || [];
+    var countMap = {};
+    NAV.partners.forEach(function(p) { countMap[p.type + '|' + p.id] = p.count; });
+
+    var subjects = ((sRes && sRes.Records) || (sRes[0] && sRes[0].Records) || [])
+      .concat((pgRes && pgRes.Records) || (pgRes[0] && pgRes[0].Records) || []);
+    NAV.allSubjects = subjects.map(function(s) {
+      return $.extend({}, s, { count: countMap[s.type + '|' + s.id] || 0 });
+    });
+    renderPartnerList();
+  });
+}
+
+function renderPartnerList() {
+  var items = NAV.allSubjects;
+  if (!items.length) {
+    var msg = NAV.q ? 'Keine Treffer.' : 'Keine Einträge.';
+    $('#cl-partner-list').html('<div class="cl-empty" style="padding:16px 12px;text-align:left">'+msg+'</div>');
+    return;
+  }
+  var html = '';
+  items.forEach(function(p) {
+    var act = (NAV.activePartner && NAV.activePartner.type === p.type && String(NAV.activePartner.id) === String(p.id)) ? ' active' : '';
+    html += '<div class="cl-partner'+act+'" data-ptype="'+esc(p.type)+'" data-pid="'+esc(p.id)+'" data-pname="'+esc(p.name)+'">';
+    html += '<span class="cl-partner-name" title="'+esc(p.name)+'">'+esc(p.name)+'</span>';
+    if (p.count) html += '<span class="cl-partner-count">'+p.count+'</span>';
+    html += '</div>';
+  });
+  $('#cl-partner-list').html(html);
+}
+
+function selectPartner(type, id, name) {
+  NAV.activePartner = { type: type, id: String(id), name: name };
+  renderPartnerList();
+  $('#cl-right-head').html('<span class="cl-right-title">'+esc(name)+'</span><span class="stype-badge">'+esc(subjectTypeLabel(type))+'</span>');
+  $('#cl-comlog-list').html('<div class="cl-hint">Lade&#x2026;</div>');
+  $('#cl-right-foot').html('');
+
+  var params = { subject_type: type, subject_id: id };
+  if (NAV.activeCtx) params.publisher = NAV.activeCtx.id;
+
+  $.ajax({ url: API + '/comlogs/comlogs', data: params }).done(function(res) {
+    NAV.comlogs = (res && res.Records) || [];
+    renderComlogList();
+  });
+}
+
+function renderComlogList() {
+  var p = NAV.activePartner;
+  var ctxMode = !p;
+  var list = ctxMode ? NAV.ctxComlogs : NAV.comlogs;
+  if (ctxMode && !NAV.activeCtx) {
+    $('#cl-right-head').html('');
+    $('#cl-comlog-list').html('<div class="cl-hint">&#x2190; Partner auswählen</div>');
+    $('#cl-right-foot').html('');
+    return;
+  }
+  if (ctxMode) {
+    $('#cl-right-head').html('<span class="cl-right-title">Alle Kommunikation als '+esc(NAV.activeCtx.name)+'</span>'
+      + '<span class="stype-badge">'+list.length+'</span>');
+  }
+  var html = '';
+  if (!list.length) {
+    html = ctxMode ? '<div class="cl-empty">Noch keine Kommunikation. &#x2190; Partner auswählen, um eine anzulegen.</div>'
+                   : '<div class="cl-empty">Noch keine Kommunikation mit diesem Partner.</div>';
+  } else {
+    list.forEach(function(m) {
+      html += '<div class="cl-comlog-row" data-id="'+esc(m.id)+'">';
+      html += '<div style="font-size:0.8125rem;font-weight:500">'+esc(m.subjectName||'(Unbekannt)')
+            + (ctxMode ? ' <span class="stype-badge">'+esc(subjectTypeLabel(m.subjectType))+'</span>' : '')+'</div>';
+      html += '<div class="cl-comlog-meta">';
+      html += '<span>'+m.chunkCount+' Kontakte</span><span>'+esc(fmtDate(m.updatedAt))+'</span>';
+      html += '</div>';
+      html += '</div>';
+    });
+  }
+  $('#cl-comlog-list').html(html);
+
+  var footHtml = '';
+  if (!ctxMode && typeof WRITABLE !== 'undefined' && WRITABLE) {
+    footHtml = '<button class="btn btn-primary" id="cl-btn-new-comlog">&#xFF0B; Neue Kommunikation</button>';
+  }
+  $('#cl-right-foot').html(footHtml);
+}
+
+function fmtSize(bytes) {
+  if (bytes == null) return '';
+  if (bytes < 1024)        return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function isImageFile(name) {
+  return /\.(jpe?g|png|gif|webp|svg)$/i.test(name || '');
+}
+
+// Wird ein noch nicht angewendeter Kontakt-Entwurf verworfen, hängen an
+// seiner chunkId ggf. schon hochgeladene Dateien — die is_chunk_refs-Zeile
+// entsteht aber nie (Entwurf wird nie gespeichert). Best effort aufräumen,
+// damit keine verwaisten Anhänge auf der Platte liegen bleiben.
+function discardChunkFiles(comlogId, chunkId) {
+  var base = API + '/comlogs/files/' + encodeURIComponent(comlogId) + '/' + encodeURIComponent(chunkId);
+  $.ajax({ url: base }).done(function(res) {
+    ((res && res.Records) || []).forEach(function(f) {
+      $.ajax({ url: base + '/' + encodeURIComponent(f.name), method: 'DELETE' });
+    });
+  });
+}
+
+// Dateien hängen jetzt am einzelnen Kontakt-Eintrag (chunk), nicht mehr am
+// ganzen Comlog. comlogId wird explizit mitgegeben (statt aus dem Eintrag
+// aufgelöst), damit das Panel auch für einen frisch komponierten, noch nicht
+// gespeicherten Eintrag funktioniert.
+function renderFilesPanel(comlogId, chunkId) {
+  var writable    = typeof WRITABLE !== 'undefined' && WRITABLE;
+  // Bild-ins-Textfeld-Einfügen nur möglich, solange der Text-Editor genau
+  // dieses Eintrags gerade offen ist (neu oder Bearbeiten).
+  var isComposing = !!(tinymce.get('nce-text-' + chunkId) || tinymce.get('tce-text-' + chunkId));
+  var uidInp      = 'fup-' + chunkId;
+  var base        = API + '/comlogs/files/' + encodeURIComponent(comlogId) + '/' + encodeURIComponent(chunkId);
+
+  $.ajax({ url: base }).done(function(res) {
+    var files = (res && res.Records) || [];
+    var html  = '<div class="files-head">';
+    html += '<span class="files-label">Dateien (' + files.length + ')</span>';
+    if (writable) {
+      html += '<label class="btn btn-ghost btn-xs files-upload-btn" for="' + uidInp + '">&#x2B06; Hochladen</label>';
+    }
+    html += '</div>';
+
+    if (files.length) {
+      html += '<div class="files-list">';
+      files.forEach(function(f) {
+        var url = API + '/comlogs/dl/' + encodeURIComponent(comlogId) + '/' + encodeURIComponent(chunkId) + '/' + encodeURIComponent(f.name);
+        html += '<div class="file-row">';
+        html += '<a class="file-name" href="' + esc(url) + '" target="_blank">' + esc(f.name) + '</a>';
+        html += '<span class="file-size">' + esc(fmtSize(f.size)) + '</span>';
+        if (writable && isComposing && isImageFile(f.name)) {
+          html += '<button class="file-insert" data-url="' + esc(url) + '" data-name="' + esc(f.name) + '" title="Ins Textfeld einfügen">&#x1F5BC;</button>';
+        }
+        if (writable) html += '<button class="file-del" data-name="' + esc(f.name) + '" title="L&#xF6;schen">&#x2715;</button>';
+        html += '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="files-empty">Noch keine Dateien abgelegt.</div>';
+    }
+
+    if (writable) {
+      html += '<input type="file" id="' + uidInp + '" style="display:none" multiple>';
+    }
+
+    var $sec = $('#files-section-' + chunkId);
+    if (!$sec.length) return;
+    $sec.html(html);
+
+    if (writable) {
+      $('#' + uidInp).on('change', function() {
+        var fileList = this.files;
+        if (!fileList.length) return;
+        var fd = new FormData();
+        for (var i = 0; i < fileList.length; i++) fd.append('file', fileList[i]);
+        var $inp = $(this);
+        $.ajax({
+          url: base,
+          method: 'POST', data: fd, processData: false, contentType: false
+        }).done(function() {
+          toast('Datei hochgeladen');
+          renderFilesPanel(comlogId, chunkId);
+        }).fail(function(xhr) {
+          var msg = 'Fehler beim Hochladen';
+          try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+          toast(msg, 'error');
+        }).always(function() { $inp.val(''); });
+      });
+
+      $sec.off('click', '.file-del').on('click', '.file-del', function() {
+        var name = $(this).data('name');
+        if (!name || !confirm('Datei "' + name + '" wirklich löschen?')) return;
+        $.ajax({ url: base + '/' + encodeURIComponent(name), method: 'DELETE' })
+          .done(function() { toast('Datei gelöscht'); renderFilesPanel(comlogId, chunkId); })
+          .fail(function() { toast('Fehler beim Löschen', 'error'); });
+      });
+
+      if (isComposing) {
+        $sec.off('click', '.file-insert').on('click', '.file-insert', function() {
+          var url = $(this).data('url');
+          var name = $(this).data('name');
+          var ed = tinymce.get('nce-text-' + chunkId) || tinymce.get('tce-text-' + chunkId);
+          if (!ed) { toast('Editor nicht bereit', 'error'); return; }
+          ed.insertContent('<img src="' + url + '" alt="' + esc(name) + '">');
+          ed.focus();
+        });
+      }
+    }
+  });
+}
+
+function newComlogForPartner() {
+  var p   = NAV.activePartner;
+  var ctx = NAV.activeCtx;
+  var m   = newComlog();
+  if (p)   { m.subjectType = p.type; m.subjectId = p.id; m.subjectName = p.name; }
+  if (ctx) { m.publisher = ctx.id; m.audience = ctx.id; m.contribute = ctx.id; }
+
+  if (p && ctx) {
+    // Skip modal — partner + context already known
+    save(m).done(function() {
+      NAV.comlogs.unshift({ id: m.id, subjectType: m.subjectType, subjectId: m.subjectId,
+                            subjectName: m.subjectName, chunkCount: 0, updatedAt: new Date().toISOString() });
+      showEditor();
+      S.current = m; S.draft = null;
+      renderView();
+    });
+  } else {
+    openModal(m);
+  }
+}
+
+function updateNavComlogList(m) {
+  var entry = { id: m.id, subjectType: m.subjectType, subjectId: m.subjectId,
+                subjectName: m.subjectName || '…',
+                chunkCount: (m.chunks||[]).length,
+                updatedAt: new Date().toISOString() };
+  var found = false;
+  for (var i = 0; i < NAV.comlogs.length; i++) {
+    if (NAV.comlogs[i].id === m.id) { NAV.comlogs[i] = entry; found = true; break; }
+  }
+  if (!found) NAV.comlogs.unshift(entry);
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  TODO PANEL
+// ══════════════════════════════════════════════════════════════════
+
+function allTodos() {
+  var todos = [];
+  ((S.current && S.current.chunks) || []).forEach(function(c) {
+    (c.todos||[]).forEach(function(t) {
+      todos.push($.extend({}, t, { _chunkId: c.id, _chunkTitle: c.title }));
+    });
+  });
+  return todos;
+}
+
+function renderTodoPanel() {
+  var todos = allTodos();
+  todos.sort(function(a,b) {
+    var ar = (a.relorder != null) ? a.relorder : 9999;
+    var br = (b.relorder != null) ? b.relorder : 9999;
+    if (ar !== br) return ar - br;
+    return (a.due||'9999').localeCompare(b.due||'9999');
+  });
+
+  var html = '<div class="todo-panel">';
+  html += '<div class="todo-panel-head" id="tp-open-head">' +
+    '<span class="panel-label">Aufgaben</span>' +
+    '<span class="panel-count">' + todos.length + '</span>' +
+    '<span class="panel-toggle">▾</span></div>';
+  html += '<div class="todo-panel-body" id="tp-open-body">';
+  if (!todos.length) {
+    html += '<div style="padding:12px 14px;font-size:0.75rem;color:var(--text-3)">Keine Aufgaben.</div>';
+  } else {
+    todos.forEach(function(t) { html += buildTodoRow(t); });
+  }
+  html += '</div></div>';
+  return html;
+}
+
+function buildTodoRow(t) {
+  var overdue   = t.due && t.due < today();
+  var stateName = listName('todoStates',    String(t.state||''));
+  var prioName  = listName('todoPriorities',String(t.priority||''));
+  var html = '<div class="todo-row" data-uuid="'+esc(t.uuid)+'" draggable="true">';
+  html += '<span class="todo-drag-handle" title="Verschieben">⠿</span>';
+  if (stateName) html += '<span class="todo-state-badge">'+esc(stateName)+'</span>';
+  html += '<span class="todo-task">' + esc(t.task||'') + '</span>';
+  if (prioName)  html += '<span class="todo-priority">'+esc(prioName)+'</span>';
+  if (t.person || t.personSymbol) {
+    html += '<span class="todo-person">' + esc(t.person || listName('persons', t.personSymbol)) + '</span>';
+  }
+  if (t.due) {
+    html += '<span class="todo-due' + (overdue?' overdue':'') + '">' + esc(t.due) + (overdue?' ⚠':'') + '</span>';
+  }
+  if (t._chunkTitle) {
+    html += '<span class="todo-chunk" title="'+esc(t._chunkTitle)+'">'+esc(t._chunkTitle)+'</span>';
+  }
+  if (t.uuid) {
+    html += '<a class="todo-edit-btn" href="/coop/works/de/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'&backto='+encodeURIComponent(window.location.href)+'" title="Bearbeiten (vollständiges Formular)">✎</a>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function findTodoByUuid(uuid) {
+  var found = null;
+  (S.current && S.current.chunks||[]).forEach(function(c) {
+    (c.todos||[]).forEach(function(t) { if (t.uuid===uuid) found={todo:t,chunk:c}; });
+  });
+  return found;
+}
+
+// Vollständiges ToDo-Formular im Overlay (todo_overlay.js): lokale Kopie angleichen,
+// damit das nächste Speichern des Comlogs die Änderungen nicht überschreibt
+window.todoOverlayApply = function(uuid, f) {
+  var found = findTodoByUuid(uuid);
+  if (found) {
+    if (!f) {
+      found.chunk.todos = found.chunk.todos.filter(function(x) { return x.uuid !== uuid; });
+    } else {
+      var t = found.todo;
+    t.task         = f.task;
+    t.personSymbol = f.personSymbol;
+    t.person       = f.personSymbol ? listName('persons', f.personSymbol) : '';
+    t.due          = f.due;
+    t.state        = f.state    ? Number(f.state)    : null;
+    t.priority     = f.priority ? Number(f.priority) : null;
+    t.owner        = f.owner;
+    }
+  }
+  if (S.draft && S.draft.todos) {
+    S.draft.todos = S.draft.todos.filter(function(t) {
+      if (t.uuid !== uuid) return true;
+      if (!f) return false;
+      $.extend(t, { task: f.task, personSymbol: f.personSymbol, due: f.due,
+                    state: f.state ? Number(f.state) : null, priority: f.priority ? Number(f.priority) : null, owner: f.owner });
+      return true;
+    });
+  }
+  $('.rrow[data-rt="ncetodo"]').each(function() {
+    var $r = $(this);
+    if ($r.find('.nce-tu').val() !== uuid) return;
+    if (!f) { $r.remove(); return; }
+    $r.find('.nce-tt').val(f.task);
+    $r.find('.nce-td').val(f.due);
+    var $s = $r.find('.nce-tp');
+    if (f.personSymbol && !$s.find('option[value="'+f.personSymbol+'"]').length) $s.append($('<option>').val(f.personSymbol).text(f.personSymbol));
+    $s.val(f.personSymbol || '').trigger('chosen:updated');
+  });
+  $('#todo-section').html(renderTodoPanel());
+  updateNavComlogList(S.current);
+};
+
+// Todo drag-and-drop
+(function() {
+  var dragUuid = null;
+  $(document).on('dragstart', '#tp-open-body .todo-row', function(e) {
+    dragUuid = $(this).data('uuid');
+    e.originalEvent.dataTransfer.effectAllowed = 'move';
+    $(this).addClass('dragging');
+  });
+  $(document).on('dragend', '#tp-open-body .todo-row', function() {
+    $(this).removeClass('dragging');
+    $('#tp-open-body .todo-row').removeClass('drag-over');
+  });
+  $(document).on('dragover', '#tp-open-body .todo-row', function(e) {
+    e.preventDefault();
+    e.originalEvent.dataTransfer.dropEffect = 'move';
+    $('#tp-open-body .todo-row').removeClass('drag-over');
+    $(this).addClass('drag-over');
+  });
+  $(document).on('dragleave', '#tp-open-body', function(e) {
+    if (!$(e.relatedTarget).closest('#tp-open-body').length)
+      $('#tp-open-body .todo-row').removeClass('drag-over');
+  });
+  $(document).on('drop', '#tp-open-body .todo-row', function(e) {
+    e.preventDefault();
+    var $target = $(this);
+    if (!dragUuid || $target.data('uuid') === dragUuid) return;
+    var $src = $('#tp-open-body .todo-row[data-uuid="'+dragUuid+'"]');
+    if ($target.index() > $src.index()) $src.insertAfter($target);
+    else $src.insertBefore($target);
+    $('#tp-open-body .todo-row').removeClass('drag-over');
+    var patches = [];
+    $('#tp-open-body .todo-row').each(function(idx) {
+      var uuid = $(this).data('uuid');
+      var found = findTodoByUuid(uuid);
+      if (found) found.todo.relorder = idx;
+      patches.push(apiPatch('comlogs', DOC, uuid, {relorder: idx}));
+    });
+    $.when.apply($, patches).fail(function() { toast('Fehler beim Speichern der Reihenfolge', 'error'); });
+  });
+})();
+
+
+
+// ══════════════════════════════════════════════════════════════════
+//  HAUPT-VIEW
+// ══════════════════════════════════════════════════════════════════
+
+function renderView() {
+  if (!S.current) return;
+  var m      = S.current;
+  var chunks = m.chunks || [];
+
+  $('#topbar-title').html(
+    '<span style="font-style:italic;color:var(--text-3);font-size:0.75rem;font-family:var(--code-font-family)">Comlog /</span> ' +
+    esc(m.subjectName||'(Unbekannt)')
+  );
+
+  var tbRight = '';
+  tbRight += '<button class="btn btn-ghost btn-sm" id="cl-back">&#x2190; Übersicht</button>';
+  tbRight += '<button class="btn btn-outline btn-sm" id="btn-edit-meta">&#x270E; Bearbeiten</button>';
+  tbRight += '<button class="btn btn-danger btn-sm" id="btn-delete-comlog" title="Comlog löschen">&#x2715; Löschen</button>';
+  $('#topbar-right').html(tbRight);
+
+  var html = '';
+
+  // ── Comlog-Header ──
+  html += '<div class="comlog-hdr">';
+  html += '<div class="comlog-hdr-top-bar">';
+  html += '<div class="comlog-hdr-subject">'+esc(m.subjectName||'(Unbekannt)')+'</div>';
+  html += '<span class="stype-badge" style="background:rgba(255,255,255,.18);color:#fff">'+esc(subjectTypeLabel(m.subjectType))+'</span>';
+  html += '</div>';
+  html += '<div class="comlog-hdr-body">';
+  html += '<div class="comlog-hdr-meta">';
+  html += (m.chunkCount || chunks.length) + ' Kontakte';
+  html += '</div>';
+  html += '</div>';
+  html += '</div>';
+
+  // ── ToDo-Panel ──
+  html += '<div id="todo-section"></div>';
+
+  // ── Timeline ──
+  if (chunks.length) {
+    html += '<div class="timeline">';
+    chunks.forEach(function(c, i) {
+      html += buildTimelineEntry(c, i, chunks.length);
+    });
+    html += '</div>';
+  }
+
+  // ── Neuer Kontakt ──
+  if (S.draft) {
+    html += buildNewChunkEditor();
+  } else {
+    html += '<div class="new-chunk-zone" id="btn-new-chunk">&#xFF0B; Neuer Kontakt</div>';
+  }
+
+  $('#content').html(html);
+  $('#todo-section').html(renderTodoPanel());
+
+  // Datei-Panels je Kontakt-Eintrag befüllen (nach DOM-Insert)
+  chunks.forEach(function(c) { renderFilesPanel(m.id, c.id); });
+
+  if (S.draft) {
+    var _id = S.draft.id;
+    setTimeout(function() {
+      tinymce.init(tinyConfig({ selector: '#nce-text-'+_id }))
+        .then(function(eds) {
+          if (eds && eds[0]) eds[0].setContent(S.draft.text || '');
+        });
+      initChosenSingle('#nce-ct-'+_id);
+    }, 50);
+    renderFilesPanel(m.id, _id);
+  }
+}
+
+
+// ── Timeline-Eintrag ──────────────────────────────────────────────
+function buildTimelineEntry(c, idx, total) {
+  var isLatest  = (idx === total - 1);
+  var todoCount = (c.todos||[]).length;
+  var apptCount = (c.appointments||[]).length;
+  var ctName    = c.contactType ? listName('contactTypes', c.contactType) : '';
+
+  var html = '<div class="tl-entry">';
+  html += '<div class="tl-dot'+(isLatest?' latest':'')+'"></div>';
+  html += '<div class="tl-card" id="tl-card-'+esc(c.id)+'">';
+
+  html += '<div class="tl-head">';
+  html += '<span class="tl-num">#'+(idx+1)+'</span>';
+  if (ctName) html += '<span class="ctype-badge">'+esc(ctName)+'</span>';
+  html += '<span class="tl-title">'+(c.title ? esc(c.title) : '<em style="color:var(--text-3)">Kein Titel</em>')+'</span>';
+  if (c.createdAt) {
+    html += '<span class="tl-date">'+esc(String(c.createdAt).slice(0,10))+'</span>';
+  }
+  if (typeof WRITABLE !== 'undefined' && WRITABLE) {
+    html += '<button class="btn btn-ghost btn-xs tl-edit-btn" data-cid="'+esc(c.id)+'" title="Bearbeiten">&#x270E;</button>';
+  }
+  html += '</div>';
+
+  html += '<div class="tl-body">';
+  if (c.text && c.text.trim()) {
+    html += '<div class="cpreview md-out">'+mdHtml(c.text)+'</div>';
+  } else {
+    html += '<div class="cpreview empty">Kein Text eingetragen…</div>';
+  }
+  html += '</div>';
+
+  // Todo-Badges
+  if (todoCount) {
+    html += '<div class="tl-todo-pills">';
+    (c.todos||[]).forEach(function(t) {
+      var isDone = Number(t.state) >= 8;
+      html += '<span class="pill" style="'+(isDone?'opacity:.5;text-decoration:line-through':'')+'">'+esc(t.task||'')+'</span>';
+    });
+    html += '</div>';
+  }
+
+  // Termine
+  if (apptCount) {
+    html += '<div class="tl-meta">';
+    (c.appointments||[]).forEach(function(a) {
+      html += '<span class="pill pill-topic">'+esc(a.relation||'')+': '+esc(a.title||'')+' '+esc(fmtDate(a.datetime))+'</span>';
+    });
+    html += '</div>';
+  }
+
+  html += '<div class="tl-files" id="files-section-'+esc(c.id)+'"></div>';
+
+  html += '</div></div>';
+  return html;
+}
+
+
+// ── Chunk bearbeiten ──────────────────────────────────────────────
+function buildTimelineEditForm(c) {
+  var id      = c.id;
+  var ctSelId = 'tce-ct-' + id;
+
+  var ctOpts = '<option value=""></option>';
+  LISTS.contactTypes.forEach(function(t) {
+    ctOpts += '<option value="'+esc(t.symbol)+'"'+(t.symbol===c.contactType?' selected':'')+'>'+esc(t.name)+'</option>';
+  });
+
+  var html = '<div class="tl-edit-form" id="tce-'+id+'">';
+
+  // Kopfzeile: Kontaktart + Titel
+  html += '<div class="tl-edit-head">';
+  html += '<div class="tef"><label>Kontaktart</label><select id="'+ctSelId+'">'+ctOpts+'</select></div>';
+  html += '<div class="tef" style="flex:2"><label>Titel</label>';
+  html += '<input type="text" class="tce-title" value="'+esc(c.title||'')+'" placeholder="Titel (optional)"></div>';
+  html += '</div>';
+
+  // Tabs
+  html += '<div class="etabs">';
+  html += '<div class="etab tce-tab active" data-etab="basis" data-cid="'+esc(id)+'">Basis</div>';
+  html += '<div class="etab tce-tab" data-etab="todos" data-cid="'+esc(id)+'">ToDos</div>';
+  html += '<div class="etab tce-tab" data-etab="termine" data-cid="'+esc(id)+'">Termine</div>';
+  html += '</div>';
+
+  // Basis
+  html += '<div class="etpane tce-pane" id="tcep-basis-'+id+'">';
+  html += '<div class="field"><textarea id="tce-text-'+id+'"></textarea></div>';
+  html += '</div>';
+
+  // ToDos
+  html += '<div class="etpane tce-pane" id="tcep-todos-'+id+'" style="display:none">';
+  html += '<div class="rlist" id="tce-rl-todos-'+id+'">';
+  (c.todos||[]).forEach(function(t) { html += nceToDoRowHtml(t); });
+  html += '</div>';
+  html += '<button class="add-rel" data-rt="ncetodo" data-ncid="'+id+'">&#xFF0B; ToDo</button>';
+  html += '</div>';
+
+  // Termine
+  html += '<div class="etpane tce-pane" id="tcep-termine-'+id+'" style="display:none">';
+  html += '<div class="rlist" id="tce-rl-appts-'+id+'">';
+  (c.appointments||[]).forEach(function(a) { html += nceApptRowHtml(a); });
+  html += '</div>';
+  html += '<button class="add-rel" data-rt="nceappt" data-ncid="'+id+'">&#xFF0B; Termin</button>';
+  html += '</div>';
+
+  html += '<div class="tl-files" id="files-section-'+esc(id)+'"></div>';
+
+  html += '<hr class="sec" style="margin:12px 0 10px">';
+  html += '<div class="flex-end">';
+  html += '<button class="btn btn-danger btn-sm tce-delete" data-cid="'+esc(id)+'" style="margin-right:auto" title="Eintrag mit ToDos, Terminen und Dateien löschen">&#x2715; Eintrag löschen</button>';
+  html += '<button class="btn btn-ghost btn-sm tce-cancel" data-cid="'+esc(id)+'">Verwerfen</button>';
+  html += '<button class="btn btn-primary btn-sm tce-ok" data-cid="'+esc(id)+'">Speichern</button>';
+  html += '</div>';
+  html += '</div>';
+  return html;
+}
+
+function openChunkEditor(chunkId) {
+  var chunk = ((S.current && S.current.chunks) || []).find(function(c) { return c.id === chunkId; });
+  if (!chunk) return;
+  $('#tl-card-'+chunkId).html(buildTimelineEditForm(chunk));
+  renderFilesPanel(S.current.id, chunkId);
+  setTimeout(function() {
+    tinymce.init(tinyConfig({ selector: '#tce-text-'+chunkId }))
+      .then(function(eds) {
+        if (eds && eds[0]) eds[0].setContent(chunk.text || '');
+      });
+    initChosenSingle('#tce-ct-'+chunkId);
+  }, 50);
+}
+
+function applyChunkEdit(chunkId) {
+  var chunk = ((S.current && S.current.chunks) || []).find(function(c) { return c.id === chunkId; });
+  if (!chunk) return;
+  var $form = $('#tce-'+chunkId);
+  var ed    = tinymce.get('tce-text-'+chunkId);
+  chunk.text        = ed ? ed.getContent() : $form.find('textarea').val();
+  if (ed) ed.remove();
+  chunk.title       = $form.find('.tce-title').val().trim();
+  chunk.contactType = $('#tce-ct-'+chunkId).val() || '';
+
+  // Felder, die der Editor nicht zeigt (Status, Priorität, ...), erhalten
+  var oldTodos = {};
+  (chunk.todos || []).forEach(function(t) { if (t.uuid) oldTodos[t.uuid] = t; });
+  chunk.todos = [];
+  $('#tce-rl-todos-'+chunkId+' .rrow[data-rt="ncetodo"]').each(function() {
+    var task = $(this).find('.nce-tt').val().trim();
+    if (!task) return;
+    var $tp = $(this).find('.nce-tp');
+    var sym = $tp.val();
+    var tu  = $(this).find('.nce-tu').val() || uid();
+    chunk.todos.push($.extend({}, oldTodos[tu] || { state: 1 }, {
+      uuid:         tu,
+      task:         task,
+      personSymbol: sym,
+      person:       sym ? ($tp.find('option:selected').text().trim() || sym) : '',
+      due:          $(this).find('.nce-td').val()
+    }));
+  });
+
+  chunk.appointments = [];
+  $('#tce-rl-appts-'+chunkId+' .rrow[data-rt="nceappt"]').each(function() {
+    var title = $(this).find('.nce-at').val().trim();
+    if (!title) return;
+    var d = $(this).find('.nce-ad').val();
+    var ti = $(this).find('.nce-ad-time').val();
+    chunk.appointments.push({
+      uuid:     $(this).find('.nce-au').val() || uid(),
+      title:    title,
+      relation: $(this).find('.nce-ar').val(),
+      datetime: d ? (ti ? d+'T'+ti : d) : ''
+    });
+  });
+
+  if (chunk.appointments.some(function(a) { return !a.datetime; }) &&
+      !confirm('Ein oder mehrere Termine haben kein Datum. Trotzdem speichern?')) return;
+
+  return save(S.current).done(function() {
+    toast('Kontakt aktualisiert');
+    renderView();
+    updateNavComlogList(S.current);
+  });
+}
+
+
+// ── Neuer-Kontakt-Editor ──────────────────────────────────────────
+function buildNewChunkEditor() {
+  var c  = S.draft;
+  var id = c.id;
+
+  var ctSelId = 'nce-ct-' + id;
+
+  var ctOpts = '<option value=""></option>';
+  LISTS.contactTypes.forEach(function(t) {
+    ctOpts += '<option value="'+esc(t.symbol)+'">'+esc(t.name)+'</option>';
+  });
+
+  var html = '<div class="new-chunk-editor">';
+  html += '<div class="nce-head">Neuer Kontakt</div>';
+  html += '<div class="nce-body">';
+
+  html += '<div class="etabs">';
+  html += '<div class="etab active" data-etab="basis">Basis</div>';
+  html += '<div class="etab" data-etab="todos">ToDos</div>';
+  html += '<div class="etab" data-etab="termine">Termine</div>';
+  html += '</div>';
+
+  // Basis
+  html += '<div class="etpane" id="netp-basis-'+id+'">';
+  html += '<div class="field"><label>Kontaktart</label>';
+  html += '<select id="'+ctSelId+'">'+ctOpts+'</select></div>';
+  html += '<div class="field"><label>Titel</label>';
+  html += '<input type="text" class="nce-title" value="'+esc(c.title||'')+'" placeholder="Titel (optional)"></div>';
+  html += '<div class="field"><label>Text</label>';
+  html += '<textarea class="nce-text" id="nce-text-'+id+'"></textarea></div>';
+  html += '</div>';
+
+  // ToDos
+  html += '<div class="etpane" id="netp-todos-'+id+'" style="display:none">';
+  html += '<div class="rlist" id="nce-rl-todos-'+id+'">';
+  (c.todos||[]).forEach(function(t) { html += nceToDoRowHtml(t); });
+  html += '</div>';
+  html += '<button class="add-rel" data-rt="ncetodo" data-ncid="'+id+'">＋ ToDo</button>';
+  html += '</div>';
+
+  // Termine
+  html += '<div class="etpane" id="netp-termine-'+id+'" style="display:none">';
+  html += '<div class="rlist" id="nce-rl-appts-'+id+'">';
+  (c.appointments||[]).forEach(function(a) { html += nceApptRowHtml(a); });
+  html += '</div>';
+  html += '<button class="add-rel" data-rt="nceappt" data-ncid="'+id+'">＋ Termin</button>';
+  html += '</div>';
+
+  html += '<div class="tl-files" id="files-section-'+id+'"></div>';
+
+  html += '<hr class="sec" style="margin:12px 0 10px">';
+  html += '<div class="flex-end">';
+  html += '<button class="btn btn-ghost btn-sm" id="nce-discard">Verwerfen</button>';
+  html += '<button class="btn btn-primary btn-sm" id="nce-apply">＋ Kontakt hinzufügen</button>';
+  html += '</div>';
+  html += '</div></div>';
+  return html;
+}
+
+// ⊞ bei einem noch nicht gespeicherten ToDo: speichert erst und öffnet dann das volle Formular
+var TODO_EDIT_URL     = '/coop/works/de/wikipage/portal.todos.edit/_wiki.html';
+var TODO_FULL_NEW_BTN = '<button type="button" class="todo-view-btn todo-full-new" title="Speichern und vollständig bearbeiten">⊞</button>';
+
+function nceToDoRowHtml(t) {
+  t = t||{};
+  var selId = 'nce-tp-'+uid();
+  var opts  = '<option value=""></option>';
+  var sym   = t.personSymbol || '';
+  LISTS.persons.forEach(function(p) {
+    opts += '<option value="'+esc(p.symbol)+'"'+(p.symbol===sym?' selected':'')+'>'+esc(p.name)+'</option>';
+  });
+  if (sym && !LISTS.persons.some(function(p){ return p.symbol===sym; }))
+    opts += '<option value="'+esc(sym)+'" selected>'+esc(sym)+'</option>';
+  return '<div class="rrow" data-rt="ncetodo">' +
+    '<input type="hidden" class="nce-tu" value="'+esc(t.uuid||uid())+'">' +
+    '<input type="text" class="nce-tt" placeholder="Aufgabe" value="'+esc(t.task||'')+'" style="flex:2">' +
+    '<select class="nce-tp" id="'+selId+'">'+opts+'</select>' +
+    '<input type="date" class="nce-td" value="'+esc(t.due||'')+'" style="flex:0 0 148px;font-family:var(--code-font-family);font-size:0.6875rem">' +
+    (t.uuid ? '<a class="todo-view-btn" href="/coop/works/de/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'" title="Vollständig bearbeiten">⊞</a>' : TODO_FULL_NEW_BTN) +
+    '<button class="rrem" type="button">×</button></div>';
+}
+
+function nceApptRowHtml(a) {
+  a = a||{};
+  var selId = 'nce-ar-'+uid();
+  var opts  = '<option value=""></option>';
+  LISTS.apptTypes.forEach(function(t) {
+    opts += '<option value="'+esc(t.symbol)+'"'+(t.symbol===(a.relation||'')?' selected':'')+'>'+esc(t.name)+'</option>';
+  });
+  var dtParts = (a.datetime||'').split('T');
+  return '<div class="rrow" data-rt="nceappt">' +
+    '<input type="hidden" class="nce-au" value="'+esc(a.uuid||uid())+'">' +
+    '<input type="text" class="nce-at" placeholder="Titel" value="'+esc(a.title||'')+'"> ' +
+    '<select class="nce-ar" id="'+selId+'">'+opts+'</select>' +
+    '<input type="date" class="nce-ad" value="'+esc(dtParts[0]||'')+'" title="Datum">' +
+    '<input type="time" class="nce-ad-time" value="'+esc(dtParts[1]||'')+'" title="Uhrzeit">' +
+    '<button class="rrem" type="button">×</button></div>';
+}
+
+function applyNewChunk() {
+  if (!S.draft || !S.current) return;
+  var c  = S.draft;
+  var id = c.id;
+
+  var ed = tinymce.get('nce-text-'+id);
+  c.text        = ed ? ed.getContent() : '';
+  if (ed) ed.remove();
+  c.title       = $('.nce-title').val().trim();
+  c.contactType = $('#nce-ct-'+id).val() || '';
+
+  // ToDos — Felder, die der Editor nicht zeigt (Status, Priorität, ...), erhalten
+  var oldTodos = {};
+  (c.todos || []).forEach(function(t) { if (t.uuid) oldTodos[t.uuid] = t; });
+  c.todos = [];
+  $('#nce-rl-todos-'+id+' .rrow[data-rt="ncetodo"]').each(function() {
+    var task = $(this).find('.nce-tt').val().trim();
+    if (!task) return;
+    var $tp = $(this).find('.nce-tp');
+    var sym = $tp.val();
+    var tu  = $(this).find('.nce-tu').val() || uid();
+    c.todos.push($.extend({}, oldTodos[tu] || { state: 1 }, {
+      uuid: tu,
+      task: task,
+      personSymbol: sym,
+      person: sym ? ($tp.find('option:selected').text().trim() || sym) : '',
+      due: $(this).find('.nce-td').val()
+    }));
+  });
+
+  // Termine
+  c.appointments = [];
+  $('#nce-rl-appts-'+id+' .rrow[data-rt="nceappt"]').each(function() {
+    var title = $(this).find('.nce-at').val().trim();
+    if (!title) return;
+    var d = $(this).find('.nce-ad').val();
+    var t = $(this).find('.nce-ad-time').val();
+    c.appointments.push({
+      uuid:     $(this).find('.nce-au').val() || uid(),
+      title:    title,
+      relation: $(this).find('.nce-ar').val(),
+      datetime: d ? (t ? d+'T'+t : d) : ''
+    });
+  });
+
+  if (c.appointments.some(function(a) { return !a.datetime; }) &&
+      !confirm('Ein oder mehrere Termine haben kein Datum. Trotzdem speichern?')) return;
+
+  S.current.chunks = (S.current.chunks || []).concat([c]);
+  S.draft = null;
+
+  return save(S.current).done(function() {
+    toast('Kontakt hinzugefügt');
+    renderView();
+    updateNavComlogList(S.current);
+  });
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  MODALS
+// ══════════════════════════════════════════════════════════════════
+
+function buildSubjectSelect(stype, sid) {
+  var listMap = { person: 'persons', ou: 'ous', usergroup: 'usergroups', peergroup: 'peergroups' };
+  var lkey = listMap[stype] || 'persons';
+  var opts = '<option value=""></option>';
+  (LISTS[lkey]||[]).forEach(function(e) {
+    opts += '<option value="'+esc(e.symbol)+'"'+(String(e.symbol)===String(sid)?' selected':'')+'>'+esc(e.name)+'</option>';
+  });
+  return opts;
+}
+
+function openModal(m) {
+  var isNew = !m.subjectName;
+  $('#modal-title').text(isNew ? 'Neues Comlog' : 'Comlog bearbeiten');
+
+  var audId = 'im-aud-' + uid();
+  var conId = 'im-con-' + uid();
+  var pubId = 'im-pub-' + uid();
+  var subId = 'im-sub-' + uid();
+
+  function pgOpts(sel) {
+    var s = String(sel || '');
+    var o = '<option value=""></option>';
+    (LISTS.permGroups || []).forEach(function(g) {
+      o += '<option value="'+esc(g.symbol)+'"'+(g.symbol===s?' selected':'')+'>'+esc(g.name)+'</option>';
+    });
+    if (s && !(LISTS.permGroups||[]).some(function(g){ return g.symbol===s; }))
+      o += '<option value="'+esc(s)+'" selected>'+esc(s)+'</option>';
+    return o;
+  }
+
+  var typeOpts = '';
+  [{v:'person',l:'Person'},{v:'ou',l:'Organisation'},{v:'usergroup',l:'Benutzergruppe'},{v:'peergroup',l:'Peergroup'}]
+    .forEach(function(t) {
+      typeOpts += '<option value="'+t.v+'"'+(t.v===m.subjectType?' selected':'')+'>'+t.l+'</option>';
+    });
+
+  var html = [
+    '<div class="row">',
+      '<div class="col field"><label>Subjekt-Typ</label>',
+        '<select id="im-stype">'+typeOpts+'</select></div>',
+    '</div>',
+    '<div class="field"><label>Subjekt</label>',
+      '<select id="'+subId+'">'+buildSubjectSelect(m.subjectType||'person', m.subjectId)+'</select></div>',
+    '<hr class="sec">',
+    '<div style="font-family:var(--code-font-family);font-size:0.625rem;letter-spacing:.1em;',
+         'text-transform:uppercase;color:var(--text-3);margin-bottom:10px">Zugriffsrechte</div>',
+    '<div class="row">',
+      '<div class="col field"><label>Leser</label>',
+        '<select id="'+audId+'">'+pgOpts(m.audience)+'</select></div>',
+      '<div class="col field"><label>Mitwirkende</label>',
+        '<select id="'+conId+'">'+pgOpts(m.contribute)+'</select></div>',
+      '<div class="col field"><label>Publisher</label>',
+        '<select id="'+pubId+'">'+pgOpts(m.publisher)+'</select></div>',
+    '</div>'
+  ].join('');
+
+  $('#modal-body').html(html);
+  $('#overlay').addClass('open');
+
+  setTimeout(function() {
+    initChosenSingle('#im-stype');
+    initChosenSingle('#'+subId);
+    initChosenSingle('#'+audId);
+    initChosenSingle('#'+conId);
+    initChosenSingle('#'+pubId);
+  }, 60);
+
+  $('#im-stype').on('change', function() {
+    var st = $(this).val();
+    var $sub = $('#'+subId);
+    $sub.empty().append(buildSubjectSelect(st, ''));
+    $sub.trigger('chosen:updated');
+  });
+
+  $('#modal-ok').off('click').on('click', function() {
+    var st  = $('#im-stype').val();
+    var sid = $('#'+subId).val();
+    if (!st || !sid) { toast('Bitte Subjekt-Typ und Subjekt auswählen', 'error'); return; }
+    m.subjectType = st;
+    m.subjectId   = sid;
+    m.audience    = $('#'+audId).val() || '';
+    m.contribute  = $('#'+conId).val() || '';
+    m.publisher   = $('#'+pubId).val() || '';
+    // resolve name locally
+    var lmap = { person:'persons', ou:'ous', usergroup:'usergroups', peergroup:'peergroups' };
+    var e = (LISTS[lmap[st]]||[]).find(function(x){ return String(x.symbol)===String(sid); });
+    m.subjectName = e ? e.name : sid;
+    if (!S.current || S.current.id !== m.id) { m.chunks = []; S.current = m; }
+    closeModalFn();
+    save(m).done(function() { showEditor(); loadById(m.id).done(function() { renderView(); }); });
+  });
+}
+
+function closeModalFn() {
+  $('#overlay').removeClass('open');
+}
+
+function showEmptyState() {
+  $('#topbar-title').html('—');
+  $('#topbar-right').html('');
+  $('#content').html(
+    '<div class="empty-state">' +
+    '<span class="eicon">💬</span>' +
+    '<h2>Kein Comlog ausgewählt</h2>' +
+    '<p>Wähle ein Comlog aus der Liste oder erstelle ein neues.</p>' +
+    '</div>'
+  );
+}
+
+function confirmDeleteComlog() {
+  var m = S.current; if (!m) return;
+  var cc = (m.chunks||[]).length;
+  $('#modal-title').text('Comlog löschen');
+  var html = '<p style="margin-bottom:14px">Comlog für <strong>'+esc(m.subjectName||'?')+'</strong> wirklich löschen?</p>';
+  if (cc > 0)
+    html += '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.875rem">' +
+      '<input type="checkbox" id="del-chunks-chk" style="width:16px;height:16px"> Kontakt-Einträge ('+cc+') ebenfalls löschen</label>';
+  $('#modal-body').html(html);
+  $('#modal-ok')
+    .html('Löschen')
+    .css({'background':'var(--danger)','border-color':'var(--danger)'})
+    .off('click').on('click', function() {
+      var withChunks = cc > 0 && $('#del-chunks-chk').prop('checked');
+      closeModalFn();
+      apiDelete('comlogs', DOC, m.id, withChunks ? {chunks:1} : null)
+        .done(function() {
+          NAV.comlogs = NAV.comlogs.filter(function(e){ return e.id !== m.id; });
+          S.current = null; S.draft = null;
+          showNav();
+          renderComlogList();
+          toast('Comlog gelöscht');
+        }).fail(function(xhr) {
+          var msg = 'Löschen fehlgeschlagen';
+          try { msg = JSON.parse(xhr.responseText).Message||msg; } catch(e) {}
+          toast(msg, 'error');
+        });
+    });
+  $('#overlay').addClass('open');
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  EVENT HANDLERS
+// ══════════════════════════════════════════════════════════════════
+
+$(function() {
+
+  // ── Kontext-Chips ──
+  $(document).on('click', '.cl-ctx-chip', function() {
+    var id   = String($(this).data('ctx-id'));
+    var found = NAV.contexts.find(function(c){ return String(c.id) === id; });
+    if (found) { NAV.activeCtx = found; renderCtxBar(); NAV.activePartner = null; refreshPartners(); loadCtxComlogs(); }
+  });
+
+  // ── Tabs ──
+  $(document).on('click', '.cl-tab', function() {
+    NAV.tab = $(this).data('tab');
+    $('#cl-tabs .cl-tab').removeClass('active'); $(this).addClass('active');
+    NAV.activePartner = null; refreshPartners(); renderComlogList();
+  });
+
+  // ── Suche ──
+  var searchTimer;
+  $(document).on('input', '#cl-q', function() {
+    var q = $(this).val().trim();
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(function() { NAV.q = q; refreshPartners(); }, 260);
+  });
+
+  // ── Partner-Klick ──
+  $(document).on('click', '.cl-partner', function() {
+    selectPartner($(this).data('ptype'), String($(this).data('pid')), $(this).data('pname'));
+  });
+
+  // ── Neue Kommunikation (aus Nav) ──
+  $(document).on('click', '#cl-btn-new-comlog', function() { newComlogForPartner(); });
+
+  // ── Comlog-Zeile öffnen ──
+  $(document).on('click', '.cl-comlog-row', function() {
+    showEditor();
+    loadById($(this).data('id'));
+  });
+
+  // ── Zurück zur Übersicht ──
+  $(document).on('click', '#cl-back', function() {
+    S.current = null; S.draft = null;
+    showNav();
+    if (NAV.activePartner) renderComlogList(); else loadCtxComlogs();
+    renderPartnerList();
+  });
+
+  // ── Topbar-Buttons (Editor) ──
+  $(document).on('click', '#btn-edit-meta',     function() { if (S.current) openModal(S.current); });
+  $(document).on('click', '#btn-delete-comlog', function() { if (S.current) confirmDeleteComlog(); });
+
+  // ── Neuer Kontakt ──
+  $(document).on('click', '#btn-new-chunk', function() {
+    if (!S.current) return;
+    S.draft = newChunkDraft();
+    renderView();
+    setTimeout(function() {
+      var $el = $('.new-chunk-editor');
+      if ($el.length) $('#content').animate({ scrollTop: $('#content').scrollTop()+$el.position().top-20 }, 280);
+    }, 100);
+  });
+
+  $(document).on('click', '#nce-apply',  function() { applyNewChunk(); });
+  $(document).on('click', '.todo-full-new', function() {
+    var $row = $(this).closest('.rrow');
+    var uuid = $row.find('.nce-tu').val();
+    if (!$row.find('.nce-tt').val().trim()) { toast('Bitte zuerst die Aufgabe eintragen', 'error'); return; }
+    var lid = $row.closest('.rlist').attr('id') || '';
+    var req = lid.indexOf('tce-rl-todos-') === 0 ? applyChunkEdit(lid.slice(13)) : applyNewChunk();
+    if (req) req.done(function() { openTodoOverlay(TODO_EDIT_URL + '?uuid=' + encodeURIComponent(uuid)); });
+  });
+
+  $(document).on('click', '#nce-discard', function() {
+    var ed = S.draft && tinymce.get('nce-text-'+S.draft.id);
+    if (ed) ed.remove();
+    if (S.draft && S.current) discardChunkFiles(S.current.id, S.draft.id);
+    S.draft = null;
+    renderView();
+  });
+
+  // Editor-Tabs
+  $(document).on('click', '.new-chunk-editor .etab', function() {
+    var $editor = $(this).closest('.new-chunk-editor');
+    $editor.find('.etab').removeClass('active'); $(this).addClass('active');
+    var tab = $(this).data('etab');
+    var id  = S.draft && S.draft.id;
+    $editor.find('.etpane').hide();
+    $('#netp-'+tab+'-'+id).show();
+    $editor.find('select').trigger('chosen:updated');
+  });
+
+  // Neue Zeile in Chunk-Editor
+  $(document).on('click', '.add-rel', function() {
+    var type = $(this).data('rt');
+    var ncid = $(this).data('ncid');
+    var $list, rowHtml;
+    if (type === 'ncetodo') {
+      $list = $('#nce-rl-todos-'+ncid);
+      if (!$list.length) $list = $('#tce-rl-todos-'+ncid);
+      rowHtml = nceToDoRowHtml({});
+    } else if (type === 'nceappt') {
+      $list = $('#nce-rl-appts-'+ncid);
+      if (!$list.length) $list = $('#tce-rl-appts-'+ncid);
+      rowHtml = nceApptRowHtml({});
+    } else { return; }
+    $list.append(rowHtml);
+    $list.find('.rrow:last select').each(function() {
+      if (!$(this).next('.chosen-container').length)
+        initChosenSingle('#'+$(this).attr('id'));
+    });
+  });
+
+  $(document).on('click', '.rrem', function() { $(this).closest('.rrow').remove(); });
+
+  // ── Chunk bearbeiten ──
+  $(document).on('click', '.tl-edit-btn', function() {
+    openChunkEditor($(this).data('cid'));
+  });
+
+  $(document).on('click', '.tce-ok', function() {
+    applyChunkEdit($(this).data('cid'));
+  });
+
+  // Eintrag ganz löschen: aus dem Comlog entfernen und speichern; der Server löscht ihn
+  // samt ToDos, Terminen und Dateien (lib/ajax/comlogs.js put)
+  $(document).on('click', '.tce-delete', function() {
+    var cid   = $(this).data('cid');
+    var chunk = ((S.current && S.current.chunks) || []).find(function(c) { return c.id === cid; });
+    if (!chunk) return;
+    if (!confirm('Eintrag „' + (chunk.title || 'Kein Titel') + '“ mit allen ToDos, Terminen und Dateien endgültig löschen?')) return;
+    var ed = tinymce.get('tce-text-'+cid);
+    if (ed) ed.remove();
+    S.current.chunks = S.current.chunks.filter(function(c) { return c.id !== cid; });
+    save(S.current).done(function() {
+      toast('Eintrag gelöscht');
+      renderView();
+      updateNavComlogList(S.current);
+    });
+  });
+
+  $(document).on('click', '.tce-cancel', function() {
+    var cid = $(this).data('cid');
+    var ed  = tinymce.get('tce-text-'+cid);
+    if (ed) ed.remove();
+    renderView();
+  });
+
+  $(document).on('click', '.tce-tab', function() {
+    var $form = $(this).closest('.tl-edit-form');
+    $form.find('.etab').removeClass('active'); $(this).addClass('active');
+    var tab = $(this).data('etab');
+    var id  = $(this).data('cid');
+    $form.find('.etpane').hide();
+    $('#tcep-'+tab+'-'+id).show();
+    $form.find('select').trigger('chosen:updated');
+  });
+
+  // ── Todo-Panel ──
+  $(document).on('click', '#tp-open-head', function() {
+    $('#tp-open-body').slideToggle(180);
+    $(this).toggleClass('collapsed');
+  });
+
+
+  // ── Modal ──
+  $(document).on('click', '#modal-x, #modal-cancel', closeModalFn);
+  $(document).on('click', '#overlay', function(e) { if ($(e.target).is('#overlay')) closeModalFn(); });
+
+  // Init wird von _wiki.html gesteuert (showNav/showEditor + initNav/loadById)
+});
+</script>
+</body>
+</html>

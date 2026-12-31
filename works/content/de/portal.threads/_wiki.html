@@ -1,0 +1,42 @@
+<div id="app">
+
+  <div id="sidebar">
+    <div id="sidebar-brand">
+      <h1 id="sb-title">Diskussionen</h1>
+      <p  id="sb-subtitle"></p>
+    </div>
+    <div id="sidebar-list">
+      <div id="mnav-items">#[ThreadsList]#</div>
+    </div>
+    <div id="sidebar-foot">
+      <button class="btn btn-primary" id="btn-new-thread" style="width:100%;display:none">&#xFF0B; Neue Diskussion</button>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="topbar">
+      <span id="topbar-title"></span>
+      <div id="topbar-right" style="display:flex;align-items:center;gap:8px"></div>
+    </div>
+    <div id="content"></div>
+  </div>
+
+</div>
+
+<!-- Modal: Neue / Diskussion bearbeiten -->
+<div id="overlay">
+  <div id="modal">
+    <div id="modal-head">
+      <h2 id="modal-title">Diskussion</h2>
+      <button id="modal-x" class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:16px">&#xD7;</button>
+    </div>
+    <div id="modal-body"></div>
+    <div id="modal-foot">
+      <button id="modal-cancel" class="btn btn-ghost">Abbrechen</button>
+      <button id="modal-ok"     class="btn btn-primary">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast-Benachrichtigungen -->
+<div id="toasts"></div>

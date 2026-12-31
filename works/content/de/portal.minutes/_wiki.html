@@ -1,0 +1,64 @@
+
+<div id="app">
+
+  <div id="sidebar">
+    <div id="sidebar-brand">
+      <h1 id="sb-title">Protokolle</h1>
+      <p  id="sb-subtitle"></p>
+    </div>
+    <div id="sidebar-list">
+      <div id="mnav-items">#[MinutesList]#</div>
+    </div>
+    <div id="sidebar-foot">
+      <button class="btn btn-primary" id="btn-new" style="width:100%;display:none">&#xFF0B; Neues Protokoll</button>
+    </div>
+  </div>
+
+  <div id="main">
+    <div id="topbar">
+      <span id="topbar-title"></span>
+      <div id="topbar-right" style="display:flex;align-items:center;gap:8px"></div>
+    </div>
+    <div id="content"></div>
+  </div>
+
+</div>
+
+<!-- Modal: Neues / Protokoll bearbeiten -->
+<div id="overlay">
+  <div id="modal">
+    <div id="modal-head">
+      <h2 id="modal-title">Protokoll</h2>
+      <button id="modal-x" class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:16px">&#xD7;</button>
+    </div>
+    <div id="modal-body"></div>
+    <div id="modal-foot">
+      <button id="modal-cancel" class="btn btn-ghost">Abbrechen</button>
+      <button id="modal-ok"     class="btn btn-primary">Speichern</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast-Benachrichtigungen -->
+<div id="toasts"></div>
+
+<script>
+// Initialisierung nach dem Laden aller Skripte (KIND, GROUP, WRITABLE
+// sind vom MinutesLists-Prozessor im Page-Template gesetzt).
+$(document).ready(function() {
+  var kindLabels = {
+    'sitzung': 'Sitzungsprotokolle',
+    'aktion':  'Aktionsprotokolle'
+  };
+  var label = (typeof KIND !== 'undefined' && kindLabels[KIND]) || 'Protokolle';
+  $('#sb-title').text(label);
+  if (typeof GROUPNAME !== 'undefined' && GROUPNAME) {
+    $('#sb-subtitle').text('Gruppe\u00a0' + GROUPNAME);
+  } else if (typeof GROUP !== 'undefined' && GROUP) {
+    $('#sb-subtitle').text('Gruppe\u00a0' + GROUP);
+  }
+  if (typeof WRITABLE !== 'undefined' && WRITABLE) {
+    $('#btn-new').show();
+  }
+});
+</script>

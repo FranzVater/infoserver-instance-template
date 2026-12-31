@@ -1,0 +1,42 @@
+<h2>Beispiel: Infoseite</h2>
+
+<p>
+  Eine Infoseite ist die einfachste Seitenart: ein HTML-Fragment, das im Seitenrahmen des Portals angezeigt wird.
+  Wer Schreibrecht hat, bearbeitet sie über den Stift oben rechts.
+</p>
+
+<h3>Überschriften und Text</h3>
+<p>
+  Absätze, <b>fett</b>, <i>kursiv</i> und <a href="../beispiel.index/_wiki.html">Links auf andere Seiten</a>.
+  Links auf Seiten innerhalb des Portals schreibt man relativ: <span class="code">../&lt;seite&gt;/_wiki.html</span>.
+</p>
+
+<h3>Listen</h3>
+<ul>
+  <li>Punkt eins</li>
+  <li>Punkt zwei
+    <ol>
+      <li>Unterpunkt</li>
+    </ol>
+  </li>
+</ul>
+
+<h3>Tabelle</h3>
+<table class="list">
+  <tr><th>Spalte A</th><th>Spalte B</th></tr>
+  <tr><td>Wert 1</td><td>Wert 2</td></tr>
+  <tr><td>Wert 3</td><td>Wert 4</td></tr>
+</table>
+
+<h3>Randnotiz</h3>
+<div class="sidenote">Eine Randnotiz (Klasse <span class="code">sidenote</span>).</div>
+
+<h3>Prozessoren</h3>
+<p>
+  Platzhalter der Form <span class="code">&#35;[Name -arg wert]#</span> werden beim Ausliefern ersetzt. Diese Seite
+  heißt zum Beispiel „#[DocTitle]#“. Alle Prozessoren stehen im Admin-Bereich unter „Prozessor-Katalog“.
+</p>
+
+<h3>Dateien</h3>
+<p>Angehängte Dateien liegen im Unterordner <span class="filename">files/</span> der Seite:</p>
+#[DocFiles]#

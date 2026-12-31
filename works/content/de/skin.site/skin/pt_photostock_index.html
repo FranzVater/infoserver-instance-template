@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+
+<html lang="de">
+   <head>
+      <meta charset="UTF-8">
+      <title>#[DocTitle]#</title>
+
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/photostock.css" type="text/css" media="screen">
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/print.css?v=20261025"       type="text/css" media="print">
+      <link rel="icon" href="../../wikipage/#[ThisTemplate]#/skin/favicon.png" type="image/png" sizes="64x64">
+      <link rel="apple-touch-icon" href="../../wikipage/#[ThisTemplate]#/skin/apple-touch-icon.png">
+      <meta http-equiv="Pragma" content="no-cache">
+      
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+
+#[GetProcessingInfo -format meta]#
+
+      <meta name="keywords"       content="#[Keywords]#">
+      <meta name="title"          content="#[DocTitle]#">
+      <meta name="description"    content="#[DocTitle]#">
+      <meta name="templatehints"  content="This template uses one small left column for previews and a wide right area for the picture. Responsiveness must be realized within the content payload.">
+
+      <!-- jQuery start -->
+      <script src="/public/js/jquery/jquery.js"></script> 
+      <script src="/public/js/jquery/jquery-ui.js"></script> 
+      <script src="/public/js/videt/datepicker_de.js"></script>
+
+      <link rel="stylesheet"    href="/public/js/jquery/css/jquery-ui.css"      type="text/css" media="screen">
+
+      <!-- chosen select box -->
+      <link href="/public/js/chosen/chosen.css" rel="stylesheet" >
+      <!-- jQuery end -->
+
+      <script src="/public/js/videt/send_windowsizes.js"></script> 
+      <script src="/public/js/videt/wiki_helpers.js"></script> 
+      <script src="/public/js/videt/photo_helpers.js?v=20261109"></script> 
+      #[StyleControl]#
+   </head>
+
+   <body>
+      <div class="container">
+         #[SessionMessage]#
+
+         <div class="control">
+            <button id="control_home"  class="control_button" style="" onclick="goBackHome()" >
+               <svg  width="36" height="36" viewBox="0 0 48 48"  fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M 24 2.9980469 C 23.042162 2.9980469 22.084349 3.3309171 21.316406 3.9941406 L 3.7871094 19.132812 A 1.0001 1.0001 0 0 0 3.7832031 19.134766 C 3.0520846 19.7701 2.8689211 20.781262 3.1621094 21.568359 C 3.4552977 22.355457 4.2597544 23 5.2304688 23 L 8 23 L 36 23 A 1.0001 1.0001 0 1 0 36 21 L 8 21 L 5.2304688 21 C 5.0811829 21 5.0689211 20.95454 5.0371094 20.869141 C 5.0052974 20.783741 4.9868251 20.739151 5.0957031 20.644531 L 22.623047 5.5058594 C 23.419161 4.8183063 24.580839 4.8183063 25.376953 5.5058594 L 32.345703 11.527344 A 1.0001 1.0001 0 0 0 34 10.769531 L 34 6 L 37 6 L 37 15.089844 A 1.0001 1.0001 0 0 0 37.345703 15.847656 L 42.904297 20.644531 C 43.013175 20.739151 42.994701 20.783738 42.962891 20.869141 C 42.931083 20.954543 42.918817 21 42.769531 21 L 40 21 A 1.0001 1.0001 0 0 0 39 22 L 39 42 C 39 42.56503 38.56503 43 38 43 L 31 43 C 30.43497 43 30 42.56503 30 42 L 30 32 C 30 30.354545 28.645455 29 27 29 L 21 29 C 19.354545 29 18 30.354545 18 32 L 18 42 C 18 42.56503 17.56503 43 17 43 L 10 43 C 9.4349698 43 9 42.56503 9 42 L 9 26 A 1.0001 1.0001 0 1 0 7 26 L 7 42 C 7 43.64497 8.3550302 45 10 45 L 17 45 C 18.64497 45 20 43.64497 20 42 L 20 32 C 20 31.445455 20.445455 31 21 31 L 27 31 C 27.554545 31 28 31.445455 28 32 L 28 42 C 28 43.64497 29.35503 45 31 45 L 38 45 C 39.64497 45 41 43.64497 41 42 L 41 23 L 42.769531 23 C 43.740246 23 44.544702 22.355457 44.837891 21.568359 C 45.131079 20.781262 44.947919 19.770146 44.216797 19.134766 A 1.0001 1.0001 0 0 0 44.212891 19.132812 L 39 14.632812 L 39 6 C 39 4.9045455 38.095455 4 37 4 L 34 4 C 32.904545 4 32 4.9045455 32 6 L 32 8.5859375 L 26.683594 3.9941406 C 25.915651 3.3309171 24.957838 2.9980469 24 2.9980469 z"></path>
+               </svg>
+            </button>
+
+            <button id="control_refresh"  class="control_button" style="" onclick="refreshPage()" >
+               <svg  width="36" height="36" viewBox="0 0 489.645 489.645"  fill="white" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="4" xmlns="http://www.w3.org/2000/svg">
+                  	<path d="M460.656,132.911c-58.7-122.1-212.2-166.5-331.8-104.1c-9.4,5.2-13.5,16.6-8.3,27c5.2,9.4,16.6,13.5,27,8.3
+                              c99.9-52,227.4-14.9,276.7,86.3c65.4,134.3-19,236.7-87.4,274.6c-93.1,51.7-211.2,17.4-267.6-70.7l69.3,14.5
+                              c10.4,2.1,21.8-4.2,23.9-15.6c2.1-10.4-4.2-21.8-15.6-23.9l-122.8-25c-20.6-2-25,16.6-23.9,22.9l15.6,123.8
+                              c1,10.4,9.4,17.7,19.8,17.7c12.8,0,20.8-12.5,19.8-23.9l-6-50.5c57.4,70.8,170.3,131.2,307.4,68.2
+                              C414.856,432.511,548.256,314.811,460.656,132.911z"/>
+               </svg>
+            </button>
+            <button id="control_album"  class="control_button" style="" onclick="goUp()" >
+               <svg  width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="0" y="0" width="5" height="30" rx="0" stroke="white" fill="white"/>
+                  <rect x="8" y="10" width="5" height="20" rx="0" stroke="green" fill="green"/>
+                  <rect x="16" y="6" width="5" height="24" rx="0" stroke="beige" fill="beige"/>
+                  <rect x="24" y="0" width="5" height="30" rx="0" stroke="magenta" fill="magenta"/>
+               </svg>
+            </button>
+            <button id="control_next"   class="control_button" onclick="loadNextPhoto()">
+               <svg  width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="0 0 30 15 0 30" stroke="blue" stroke-width="0" fill="white" />
+               </svg>
+            </button>
+            <button id="control_back"   class="control_button" onclick="loadPreviousPhoto()" >
+               <svg  width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="0 15 30 0 30 30" stroke="blue" stroke-width="0" fill="white" />
+               </svg>
+            </button>
+            <button id="control_first"  class="control_button" onclick="loadFirstPhoto()" >
+               <svg  width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="0 15 30 0 30 30" stroke="blue" stroke-width="0" fill="white" />
+                  <rect x="0" y="0" width="5" height="30" rx="0" stroke="white" fill="white"/>
+               </svg>
+            </button>
+            <button id="control_last"   class="control_button" onclick="loadLastPhoto()"     >
+               <svg  width="30" height="30" xmlns="http://www.w3.org/2000/svg">
+                  <polygon points="0 0 30 15 0 30" stroke="blue" stroke-width="0" fill="white" />
+                  <rect x="24" y="0" width="5" height="30" rx="0" stroke="white" fill="white"/>
+               </svg>
+            </button>
+            <button id="control_full"   class="control_button" onclick="fullscreenImage()"   >
+               <svg  width="40" height="40" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="3" y="3" width="34" height="34" rx="10%" ry="10%" stroke="white" stroke-width="3" fill="transparent"/>
+                  <rect x="3" y="17" width="20" height="20" rx="10%" ry="10%" stroke="white" stroke-width="3" fill="transparent"/>
+               </svg>
+            </button>
+
+            <!-- page menu (Seiteneigenschaften, Bearbeiten, Neue Seite) -->
+            <div class="control_button control_pagemenu">
+               #[PageFunctions]#
+            </div>
+         </div>
+
+         <!-- previews and form are generated -->
+
+         #[Content]#
+
+      <div class="overlay" id="overlayPhoto" style="visibility:hidden;width:1px;height:1px">
+         <img id="fullscreenPhoto" src="" alt="Photo" onclick="fullscreenImage(); return false">
+      </div>
+      <div class="overlay" id="overlayVideo" style="visibility:hidden;width:1px;height:1px">
+         <video id="fullscreenVideo" controls src="" onclick="fullscreenImage(); return false"></video>
+      </div>
+      
+      <!-- printable image -->
+      <div class="mainmeta_print" id="mainmeta_print">
+         <div class="mainphoto_print"><img id="photo_print" src="" alt="Photo" ></div>
+         <div class="meta_print">
+            <h3 id="photo_title_print"></h3>
+            <table class="table_fine">
+               <tr><td>Titel:</td><td><div class="meta_value" id="photo_title_print"></div></td></tr>
+               <tr><td>Headline:</td><td><div class="meta_value" id="photo_headline_print"></div></td></tr>
+               <tr><td>Beschreibung:</td><td><div class="meta_value"  id="photo_description_print"></div></td></tr>
+               <tr><td>Ort:</td><td><div class="meta_value"  id="photo_city_print"></div></td></tr>
+               <tr><td>Land:</td><td><div class="meta_value"  id="photo_country_print"></div></td></tr>
+               <tr><td>Location:</td><td><div class="meta_value"  id="photo_location_print"></div></td></tr>
+               <tr><td>Events:</td><td><div class="meta_value"  id="photo_events_print"></div></td></tr>
+               <tr><td>Datum:</td><td><div class="meta_value"  id="photo_date_print"></div></td></tr>
+               <tr><td>Personen:</td><td><div class="meta_value"  id="photo_persons_print"></div></td></tr>
+               <tr><td>Tags:</td><td><div class="meta_value"  id="photo_tags_print"></div></td></tr>
+               <tr><td>GPS:</td><td><div class="meta_value"  id="photo_gps_print"></div></td></tr>
+               <tr><td>Album:</td><td><div class="meta_value"  id="photo_album_print"></div></td></tr>
+               <tr><td>Name:</td><td><div class="meta_value"  id="photo_name_print"></div></td></tr>
+            </table>
+         </div>
+      </div>
+
+      <script src="/public/js/chosen/chosen.jquery.js"></script>
+      <script>$(".chosen-select").chosen({width: "100%"});</script>
+      <script>$(".chosen-select-multi").chosen({width: "100%"});</script>
+   </body>
+</html>
+

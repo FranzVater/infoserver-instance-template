@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE pagelist  [
+   <!ELEMENT pagelist        (group*)>
+      <!ELEMENT group        (page*) >
+         <!ELEMENT page      (page*) >
+
+         <!ATTLIST group id        ID    #REQUIRED>
+         <!ATTLIST group markerset CDATA #IMPLIED>
+         <!ATTLIST group robots   (0|1) #IMPLIED>
+
+         <!ATTLIST page id           ID    #REQUIRED>
+         <!ATTLIST page relation     (root|child|sister) #REQUIRED>
+         <!ATTLIST page label        CDATA #REQUIRED>
+         <!ATTLIST page link         CDATA #REQUIRED>
+         <!ATTLIST page keywords     CDATA #IMPLIED>
+         <!ATTLIST page description  CDATA #IMPLIED>
+         <!ATTLIST page thumbnail    CDATA #IMPLIED>
+         <!ATTLIST page markerset    CDATA #IMPLIED>
+         <!ATTLIST page robots       (0|1) #IMPLIED>
+         
+]>
+
+<pagelist>
+    <group id="index">
+    </group>
+    <group id="navi1">
+        <page id="startseite" label="Startseite" link="/index.html" keywords="" relation="root"/>
+<!--        <page id="portal" label="Mitgliederportal" link="$env(PortalURL)" keywords="" relation="child"/> -->
+    </group>
+    <group id="navi2">
+    </group>
+
+    <group id="navi3">
+        <page id="impressum" label="Impressum" link="/coop/public/de/pages/site/impressum.html" keywords="" relation="child"/>
+        <page id="datenschutz" label="Datenschutz" link="/coop/public/de/pages/site/datenschutz.html" keywords="" relation="child"/>
+        <page id="haftungsausschluss" label="Haftungsausschluss" link="/coop/public/de/pages/site/haftungsausschluss.html" keywords="" relation="child"/>
+        <page id="sitemap" label="Sitemap" link="/coop/public/de/pages/site/sitemap.html" keywords="" relation="child" robots="noindex"/>
+    </group>
+    <group id="navi4" markerset="4">
+        <page id="index" relation="root" label="Startseite" link="/coop/public/de/pages/site/index.html" markerset="1" keywords=""/>
+        <page id="wiki"      label="Infoseiten"          link="/coop/works/de/wikipage/index_infoseiten/_wiki.html"    markerset="1" keywords="" description="Infoseiten-Auswahl"       relation="child"></page>
+        <page id="manuals"   label="Manuals"             link="/coop/works/de/wikipage/index_manuals/_wiki.html"       markerset="1" keywords="" description="Manual Auswahlseite."     relation="child"></page>
+        <page id="tracking"  label="Fallverfolgung"      link="/coop/public/de/pages/site/issues.html" keywords="" relation="child"/>
+
+        <page id="ext_docs"  label="Externe Manuals"     link="/coop/works/de/wikipage/index_external_docs/_wiki.html" markerset="1" keywords="" description="Ext.Manual Auswahlseite." relation="child"></page>
+        <page id="links"     label="Links"               link="/coop/public/de/pages/site/links.html" keywords="" relation="child"/>
+
+        <page id="kontakt" label="Kontakt" link="/coop/public/de/pages/site/kontakt.html" keywords="">
+<!--            <page id="kontaktform" label="Formular" link="/coop/public/de/pages/site/kontaktformblatt.html" keywords=""/> -->
+        </page>
+
+        <page id="myportal"  label="Mein Portal"            link="/coop/public/de/pages/site/myportal.html" keywords="" relation="child"/>
+        <page id="logout"    label="Ausloggen"              link="/coop/public/de/pages/site/logout.html" keywords="" relation="child"/>
+<!--        <page id="openYaxe"  label="openYaxe"               link="/coop/works/en/wikipage/openyaxe.index/_wiki.html" keywords="" relation="child"/>
+--> 
+    </group>
+
+    <group id="unlinked">
+        <page id="kontakt-form" label="Formular" link="/coop/public/de/pages/site/kontakt-form.html" keywords=""/>
+        <page id="suchen" label="Suchen" link="/coop/public/de/pages/site/search.html" keywords=""/>
+        <page id="notfound" label="notfound" link="/coop/public/pages/de/notfound.html" markerset="6" keywords=""/>
+    </group>
+
+    <group id="admin">
+        <page id="site-index" label="Site-Index" link="/coop/public/de/pages/site/siteindex.html" keywords="" relation="child" robots="noindex"/>
+    </group>
+
+</pagelist>

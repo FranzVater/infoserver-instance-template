@@ -1,0 +1,536 @@
+@import url(corporate.css);
+
+* {
+  box-sizing: border-box;
+}
+   
+body {
+   background-color: #dddddd;
+   height:auto !important;
+   min-height:100%;
+}
+   
+html {
+   /* next line force the scrollbar to appear even if the page is short! */
+   /* this avoids horizontal shifting of the content between pages */
+   height           : 101%; 
+}
+
+
+/*--------------------------------*/
+/* based on w3c recommendation    */
+/*--------------------------------*/
+
+address,
+blockquote, 
+body, dd, div, 
+dl, dt, 
+fieldset, form,
+frame, frameset,
+h1, h2, h3, h4, 
+h5, h6, iframe, 
+noframes, 
+object, ol, p, 
+ul, applet, 
+center, dir, 
+hr, menu, pre   { display: block }
+
+li              { display: list-item }
+
+head            { display: none }
+
+table           { display: table }
+
+tr              { display: table-row }
+
+thead           { display: table-header-group }
+
+tbody           { display: table-row-group }
+
+tfoot           { display: table-footer-group }
+
+col             { display: table-column }
+
+colgroup        { display: table-column-group }
+
+td, th          { display: table-cell }
+
+caption         { display: table-caption }
+
+th              { font-weight: bolder; text-align: center }
+
+caption         { text-align: center }
+
+body {
+   background-color: var(--leftcol-bg);
+   font-family:var(--standard-font-family);
+}
+
+
+h1, h2, h3, h4, h5,
+dt             { font-family:arial, hevetica, sans-serif; }
+
+blockquote      { margin-left: 40px; margin-right: 40px }
+
+i, cite, em,
+var, address    { font-style: italic }
+
+pre, tt, code
+kbd, samp       { font-family: monospace; font-size:100%; }
+
+pre             { white-space: pre }
+
+big             { font-size: 1.17em }
+
+small, sub, sup { font-size: .83em }
+
+sub             { vertical-align: sub }
+
+sup             { vertical-align: super }
+
+del             { text-decoration: line-through }
+
+hr              { border: 1px inset }
+
+dir, menu   { margin-left: 0px; }
+
+ol              { list-style-type: decimal }
+
+ol ul, ul ol,
+ul ul, ol ol    { margin-top: 0; margin-bottom: 0 }
+
+ul, ol {
+   margin-left: 1em;
+   padding-left: 1em;
+/*	text-indent: -1em; */
+}
+
+dd {
+   margin-left: 1em;
+   padding-left: 1em;
+/*	text-indent: -1em; */
+}
+
+td {
+   padding-left:4px;
+   padding-right:4px;
+}
+
+ins, .underlined { text-decoration: underline }
+
+center { text-align: center }
+
+/* br:before       { content: "\a" } */
+
+dt { 
+   font-size: 100%;
+   margin-top: 8px;
+}
+
+pre {
+   /* non-proportional font */
+   /* list of fonts provides fallbacks if a font is not present */
+   font-family: "Courier New", Courier, Monospace;
+
+   /* font size, relative to body font size */
+   font-size: 90%;
+   
+   font-weight: 300;
+
+   /* color: black */
+   color: #000;
+
+   /* background color: gray */
+   background-color: #ddd;
+
+   /* no margin */
+   margin: 0;
+
+   /* silver border, 1px wide */
+   border: 1px solid silver;
+
+   /* padding ("inner margin") settings are top - right - bottom - left */
+   /* (think clockwise)                                                 */
+   padding: 4px 4px 4px 4px;
+}
+
+
+li {
+   margin-top: 0.5em;
+   margin-left: 0em;
+}
+
+h1, h2, h3 {
+   color: var(--content-h1-color);
+   margin-bottom: 1em;
+}
+
+h3 {
+   margin-top: 10px;
+   padding-top: 5px;
+}
+
+li p {
+   line-height: 1.2em;
+   padding-top: 0px;
+   padding-bottom: 0px;
+   margin-top: 0px;
+   margin-bottom: 0px;
+}
+
+
+h4 {
+   margin-top: 20px;
+}
+
+h1, h2, h3, h4, h5 {
+   line-height: 125%;
+}
+
+h4 {
+   line-height: 200%;
+}
+
+
+
+li p {
+   line-height: 1.2em;
+   padding-top: 0px;
+   padding-bottom: 0px;
+   margin-top: 0px;
+   margin-bottom: 0px;
+}
+
+
+dt {
+   margin-top: 1em;
+}
+
+/*--------------------------------*/
+/* overall container              */
+/*--------------------------------*/
+
+.container {
+   margin-bottom: 0px;
+   margin-left: 64px;
+   padding: 0;
+   font-size: 10pt;
+   color: #000;
+   background-color: #fff;
+}
+
+/*-------------------------------------------*/
+/* photo previews, main photo and meta data  */
+/*-------------------------------------------*/
+
+/* Create unequal columns that floats next to each other */
+
+.column {
+  float: left;
+  padding: 4px;
+}
+
+.full {
+   margin-left:10px;
+}
+
+.previews {
+   display:flex;
+   position: fixed;
+   left: 58px;
+   float: left;
+   background-color: beige;
+   overflow: scroll;
+   margin:0px;
+   padding: 0px;
+}
+
+.control {
+   position: fixed;
+   top:10px;
+   left: 6px;
+   width: 74px;
+   z-index: 150;
+   float:left;
+   zoom: 0.7;      /* Steuerknöpfe auf 70 % für kleinere Bildschirme; skaliert auch Icons ohne viewBox.
+                      Effektive Breite 6 + 74 * 0.7 ≈ 58px → .previews/.overlay left, .container margin-left */
+}
+
+.control_button {
+   width: 64px;
+   height: 64px;
+   margin-bottom:6px;
+   border-radius: 6px;
+   display: inline-flex;
+   justify-content: center;
+   align-items: center;
+   background-image: radial-gradient(100% 100% at 100% 0, var(--leftcol-bg) 0, var(--color-dark) 100%);
+}
+
+/* Zahnrad-Menü (PageFunctions) in der Steuerleiste; klappt nach rechts auf */
+.control_pagemenu .pagemenu-container {
+   position: relative;
+   display: inline-block;
+}
+
+.control_pagemenu .pagemenu-icon {
+   cursor: pointer;
+   color: white;
+   font-size: 36px;
+   line-height: 1;
+}
+
+.control_pagemenu .pagemenu-dropdown {
+   display: none;
+   position: absolute;
+   top: 0;
+   left: 100%;
+   min-width: 200px;
+   margin: 0;
+   padding: 0;
+   list-style: none;
+   background: white;
+   border: 1px solid #ccc;
+   box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+   font-size: 14px;
+   z-index: 1000;
+   zoom: 1.4286;   /* = 1 / 0.7, hebt den zoom von .control auf: Menü in normaler Größe */
+}
+
+.control_pagemenu .pagemenu-dropdown li {
+   border-bottom: 1px solid #eee;
+}
+
+.control_pagemenu .pagemenu-dropdown li:last-child {
+   border-bottom: none;
+}
+
+.control_pagemenu .pagemenu-dropdown li a {
+   display: block;
+   padding: 0.5em;
+   color: #333;
+   text-decoration: none;
+}
+
+.control_pagemenu .pagemenu-dropdown li a:hover {
+   background: #f5f5f5;
+}
+
+.control_pagemenu .pagemenu-container:hover .pagemenu-dropdown {
+   display: block;
+}
+
+.command {
+   position: fixed;
+   top: 10px;
+   left: 1200px;
+   width: 140px;
+   display: flex;
+   flex-direction: column;
+   gap: 6px;
+}
+
+.command_button {
+   width: 128px;
+   height: 64px;
+   border-radius: 6px;
+   display: inline-flex;
+   justify-content: center;
+   align-items: center;
+   color: white;
+   font-size: 0.85em;
+   font-weight: 600;
+   text-align: center;
+   white-space: normal;
+   line-height: 1.2;
+   border: none;
+   cursor: pointer;
+   background-image: radial-gradient(100% 100% at 100% 0, var(--leftcol-bg) 0, var(--color-dark) 100%);
+}
+
+.command_button:hover {
+   background-image: radial-gradient(100% 100% at 100% 0, #ffd 0, #fa0 100%);
+}
+
+.cmd_error {
+   color: #ff6;
+   font-size: 0.82em;
+   font-weight: 600;
+   text-align: center;
+   min-height: 1.4em;
+   padding: 2px 4px;
+   word-wrap: break-word;
+}
+
+
+#command_meta {
+   margin-top:50px;
+}
+
+/* Abstand zwischen Navigationsknöpfen und der Gruppe Galerie/Dateien/Bearbeiten (von PhotostockAlbum eingefügt) */
+.control_group_start {
+   margin-top:100px;
+}
+
+.pathlink {
+   border:1px solid green;
+   border-radius:4px;
+   margin-right:10px;
+   padding:6px;
+}
+
+
+#main {
+   margin-left: 100px;
+}
+
+.mainmeta {
+   float: left;
+   margin:0px;
+   padding: 0px;
+   background-color:beige;
+   position: fixed;
+   overflow: scroll;
+}
+
+.mainmeta_print {
+   display:none;
+}
+
+/* restart rendering */   
+.cleardiv {
+   clear: both;
+   height: 1em;
+}
+
+.photo_preview {
+   padding: 2px;
+   max-height:180px;
+   width:160px !important;
+}
+
+.photo_preview_box {
+   height:180px !important;
+   width:180px !important;
+   background-color: #ccccdd;
+   border: 1px solid silver;
+}
+
+
+.levels_album {
+   display:flex;
+   width: 60%;
+/*   background-color: #ffffff; */
+}
+
+.levels_board {
+   display:flex;
+   width: 60%;
+/*   background-color: #cccccc; */
+}
+
+.levels_icon {
+}
+
+.levels_text {
+   width: 100%;
+   padding-left: 1em;
+}
+
+.levels_name {
+   margin-top: 20px;
+   font-weight: 600;
+}
+
+.levels_cmt {
+}
+
+
+
+.mainphoto {
+   margin:0px;
+   padding: 0px;
+   min-width: 300px;
+}
+
+.meta {
+}
+
+.mainphoto img {
+   margin:0px;
+   padding: 0px;
+   border:1px solid white;
+}
+
+.mainvideo {
+   margin:0px;
+   padding: 0px;
+}
+
+.mainvideo video {
+   margin:0px;
+   padding: 0px;
+}
+
+.previewmeta {
+   font-size: 2pt;
+   visibility:hidden;
+}
+
+/*--------------------------------*/
+/* full screen photo as overlay   */
+/*--------------------------------*/
+
+.overlay {
+  position: fixed;
+  z-index: 99;
+  top: 0;
+  left: 58px;
+  width: 100%;
+  height: 100%;
+  background: rgba(0,0,0,0.9);
+  display: flex;
+  align-items: center;
+  text-align: center;
+}
+
+.overlay img {
+  max-width: 100%;
+  max-height: 100%;
+}
+
+.overlay video {
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+}
+
+/*--------------------------------*/
+/* general styles                 */
+/*--------------------------------*/
+
+.table_fine {
+   border: 1px solid silver;
+   border-collapse:collapse;
+}
+
+.table_fine td {
+   border: 1px solid silver;
+   border-collapse:collapse;
+}
+
+
+.Error {
+   position: fixed;
+   top: 10px;
+   left: 10px;
+   padding: 6px;
+   border: 4px solid red;
+   background-color: white;
+   z-index: 100;
+}
+         
+
+
+

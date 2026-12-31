@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<!-- ================================================================
+     print.html  –  Leseanzeige & Druckansicht für ein Protokoll
+     Aufruf: print.html?id=<minutes-uuid>
+     Infoserver-Template: id kann auch serverseitig eingebettet werden.
+     ================================================================ -->
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Protokoll</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,600;1,9..144,300&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
+
+  <style>
+    /* ── Tokens ── */
+    :root {
+      --bg:       #f5f2ec;
+      --surface:  #ffffff;
+      --border:   #ccc7be;
+      --border2:  #b0a89e;
+      --accent:   #1a3a2e;
+      --accent-l: #2e7d56;
+      --accent-xl:#d4eddf;
+      --warm:     #7a3510;
+      --warm-l:   #f0e0d4;
+      --text:     #0f0e0b;
+      --text-2:   #3d3a35;
+      --text-3:   #7a756e;
+      --gold:     #9a6e00;
+      --gold-l:   #faf0d0;
+      --danger:   #a8281a;
+      --mono:     'DM Mono', monospace;
+      --serif:    'Fraunces', Georgia, serif;
+      --r:        5px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--serif);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    /* ── Screen: toolbar ── */
+    #toolbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 52px;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 28px;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(0,0,0,.18);
+    }
+
+    #toolbar-title {
+      flex: 1;
+      font-family: var(--serif);
+      font-size: 15px;
+      font-weight: 500;
+      color: rgba(255,255,255,.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tbtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: var(--r);
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all .14s;
+      white-space: nowrap;
+      line-height: 1;
+      text-decoration: none;
+    }
+
+    .tbtn-outline {
+      background: transparent;
+      color: #fff !important;
+      border-color: rgba(255,255,255,.4);
+    }
+    .tbtn-outline:hover { background: rgba(255,255,255,.12); border-color: rgba(255,255,255,.7); }
+
+    .tbtn-print {
+      background: #fff;
+      color: var(--accent);
+      border-color: #fff;
+    }
+    .tbtn-print:hover { background: var(--accent-xl); }
+
+    /* ── Page wrapper (screen) ── */
+    #page {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 80px 28px 60px;
+    }
+
+    /* ── Loading / error ── */
+    #loading, #error {
+      text-align: center;
+      padding: 100px 20px;
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text-3);
+    }
+    #error { color: var(--danger); }
+
+    /* ────────────────────────────────────────────────
+       PROTOKOLL-LAYOUT
+    ──────────────────────────────────────────────── */
+
+    /* ── Deckblatt-Bereich ── */
+    .p-header {
+      border-bottom: 3px solid var(--accent);
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+
+    .p-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
+
+    .p-title {
+      font-family: var(--serif);
+      font-size: 32px;
+      font-weight: 600;
+      color: var(--accent);
+      line-height: 1.15;
+      margin-bottom: 10px;
+    }
+
+    .p-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      margin-top: 14px;
+    }
+
+    .p-meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .p-meta-label {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-3);
+    }
+
+    .p-meta-value {
+      font-size: 14px;
+      color: var(--text-2);
+    }
+
+    .p-participants {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 3px;
+    }
+
+    /* ── Einleitung ── */
+    .p-intro {
+      background: var(--accent-xl);
+      border-left: 4px solid var(--accent-l);
+      border-radius: 0 var(--r) var(--r) 0;
+      padding: 16px 20px;
+      margin-bottom: 32px;
+    }
+
+    /* ── Inhaltsverzeichnis ── */
+    .p-toc {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      padding: 18px 22px;
+      margin-bottom: 32px;
+      break-inside: avoid;
+    }
+
+    .p-toc-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 12px;
+    }
+
+    .p-toc ol {
+      list-style: none;
+      padding: 0;
+    }
+
+    .p-toc li {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px dotted var(--border);
+      font-size: 14px;
+      color: var(--text-2);
+    }
+
+    .p-toc li:last-child { border-bottom: none; }
+
+    .p-toc .ti-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+      min-width: 24px;
+    }
+
+    .p-toc .ti-text { flex: 1; }
+
+    /* ── Trennlinie vor Punkten ── */
+    .p-chunks-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .p-chunks-divider span {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      white-space: nowrap;
+    }
+
+    .p-chunks-divider hr {
+      flex: 1;
+      border: none;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Punkt ── */
+    .p-chunk {
+      margin-bottom: 28px;
+      break-inside: avoid;
+    }
+
+    .p-chunk-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent-xl);
+    }
+
+    .p-chunk-num {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--accent-l);
+      min-width: 28px;
+    }
+
+    .p-chunk-title {
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 500;
+      color: var(--accent);
+      flex: 1;
+    }
+
+    .p-chunk-body {
+      font-size: 14px;
+      line-height: 1.75;
+      color: var(--text-2);
+      padding-left: 38px;
+    }
+
+    .p-chunk-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 12px;
+      padding-left: 38px;
+    }
+
+    /* ── Verweise-Block im Punkt ── */
+    .p-refs {
+      margin-top: 14px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--r);
+      margin-left: 38px;
+    }
+
+    .p-refs-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
+
+    .p-refs-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    /* ── ToDos im Punkt ── */
+    .p-todos {
+      margin-top: 14px;
+      margin-left: 38px;
+    }
+
+    .p-todos-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
+
+    .p-todo-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(204,199,190,.4);
+      font-size: 13px;
+    }
+
+    .p-todo-row:last-child { border-bottom: none; }
+
+    .p-todo-box {
+      width: 14px; height: 14px;
+      border: 1.5px solid var(--border2);
+      border-radius: 3px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .p-todo-task { flex: 1; color: var(--text); }
+    .p-todo-who  { font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+    .p-todo-due  { font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+    .p-todo-due.late { color: var(--danger); font-weight: 500; }
+
+    /* ── Termine im Punkt ── */
+    .p-appts {
+      margin-top: 14px;
+      margin-left: 38px;
+    }
+
+    .p-appts-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      color: var(--text-3);
+      margin-bottom: 8px;
+    }
+
+    .p-appt-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(204,199,190,.4);
+      font-size: 13px;
+    }
+
+    .p-appt-row:last-child { border-bottom: none; }
+    .p-appt-title { flex: 1; color: var(--text); }
+    .p-appt-type  { font-family: var(--mono); font-size: 11px; color: var(--text-3); }
+    .p-appt-dt    { font-family: var(--mono); font-size: 11px; color: var(--accent-l); }
+
+    /* ── Zusammenfassung Abschnitte ── */
+    .p-section {
+      margin-bottom: 24px;
+      break-inside: avoid;
+    }
+
+    .p-section-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--accent);
+      margin-bottom: 14px;
+    }
+
+    .p-section-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--accent);
+      flex: 1;
+    }
+
+    .p-section-count {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-3);
+    }
+
+    /* ── Tabellen ── */
+    .p-tbl {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .p-tbl th {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-3);
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      text-align: left;
+      padding: 5px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .p-tbl td {
+      padding: 7px 8px;
+      border-bottom: 1px solid rgba(204,199,190,.35);
+      vertical-align: top;
+      line-height: 1.5;
+    }
+
+    .p-tbl tr:last-child td { border-bottom: none; }
+    .p-tbl .col-mono { font-family: var(--mono); font-size: 11px; }
+    .p-tbl .col-muted { color: var(--text-3); }
+    .p-tbl td.late { color: var(--danger); font-family: var(--mono); font-size: 11px; font-weight: 500; }
+
+    /* ── Footer / Abschluss ── */
+    .p-footer {
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 2px solid var(--accent);
+    }
+
+    .p-footer-title {
+      font-family: var(--serif);
+      font-size: 17px;
+      font-weight: 500;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+
+    /* ── Pills ── */
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+
+    .pill-person { background: var(--accent-xl); color: var(--accent); border: 1px solid rgba(26,58,46,.2); }
+    .pill-tag    { background: var(--gold-l);    color: var(--gold);   border: 1px solid rgba(154,110,0,.2); }
+    .pill-group  { background: #eef2ff; color: #3730a3; border: 1px solid rgba(55,48,163,.18); }
+    .pill-org    { background: var(--warm-l); color: var(--warm); border: 1px solid rgba(122,53,16,.18); }
+    .pill-topic  { background: #e6f7ed; color: #1a6b3a; border: 1px solid rgba(26,107,58,.2); }
+    .pill-appt   { background: var(--accent-xl); color: var(--accent-l); border: 1px solid rgba(46,125,86,.22); }
+
+    /* ── Markdown ── */
+    .md-out h1,.md-out h2,.md-out h3 { font-family: var(--serif); color: var(--text); margin: 10px 0 5px; }
+    .md-out h1 { font-size: 16px; } .md-out h2 { font-size: 14px; } .md-out h3 { font-size: 13px; }
+    .md-out p  { margin-bottom: 8px; line-height: 1.75; }
+    .md-out ul,.md-out ol { padding-left: 20px; margin-bottom: 8px; }
+    .md-out li { margin-bottom: 2px; line-height: 1.5; }
+    .md-out li > p { margin-bottom: 0; }  /* TinyMCE wraps li-content in <p> */
+    .md-out code { font-family: var(--mono); background: rgba(0,0,0,.05); padding: 1px 5px; border-radius: 3px; font-size: 12px; }
+    .md-out pre  { background: rgba(0,0,0,.04); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 12px; margin-bottom: 10px; overflow-x: auto; }
+    .md-out pre code { background: none; }
+    .md-out strong { font-weight: 600; color: var(--text); }
+    .md-out em { font-style: italic; }
+
+    .empty-note {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-3);
+      padding: 6px 0;
+    }
+
+    /* ══════════════════════════════════════════════
+       DRUCK-STILE
+    ══════════════════════════════════════════════ */
+    @media print {
+      @page {
+        size: A4;
+        margin: 18mm 18mm 22mm 18mm;
+      }
+
+      body {
+        background: #fff;
+        font-size: 11pt;
+        color: #000;
+      }
+
+      #toolbar { display: none !important; }
+
+      #page {
+        max-width: none;
+        padding: 0;
+        margin: 0;
+      }
+
+      /* Seitenumbrüche */
+      .p-header    { break-after: avoid; }
+      .p-toc       { break-after: avoid; }
+      .p-chunk     { break-inside: avoid; }
+      .p-section   { break-inside: avoid; }
+      .p-footer    { break-inside: avoid; }
+      .p-sig       { break-inside: avoid; }
+
+      /* Farbanpassungen für Druck */
+      .p-title        { color: #000 !important; }
+      .p-chunk-title  { color: #000 !important; }
+      .p-section-title{ color: #000 !important; }
+      .p-footer-title { color: #000 !important; }
+      .p-chunk-num    { color: #555 !important; }
+      .p-chunk-head   { border-bottom-color: #ccc !important; }
+      .p-header       { border-bottom-color: #000 !important; }
+      .p-section-head { border-bottom-color: #000 !important; }
+      .p-footer       { border-top-color: #000 !important; }
+      .p-intro        { background: #f0f0f0 !important; border-left-color: #555 !important; }
+      .p-refs         { background: #f8f8f8 !important; border-color: #ccc !important; }
+      .p-toc          { border-color: #ccc !important; }
+      .pill           { border: 1px solid #bbb !important; background: #f0f0f0 !important; color: #333 !important; }
+      .p-tbl td, .p-tbl th { border-color: #ccc !important; }
+      .p-todo-box     { border-color: #888 !important; }
+
+      /* Seitennummer */
+      .p-footer::after {
+        content: '';
+        display: block;
+        margin-top: 32px;
+      }
+
+      /* Links nicht unterstreichen */
+      a { text-decoration: none; color: inherit; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Toolbar (nur Screen) ── -->
+<div id="toolbar">
+  <div id="toolbar-title">Protokoll wird geladen…</div>
+  <a href="#" onclick="window.close();return false;" class="tbtn tbtn-outline">← Zurück</a>
+  <button class="tbtn tbtn-print" onclick="window.print()">🖨 Drucken</button>
+</div>
+
+<!-- ── Hauptinhalt ── -->
+<div id="page">
+  <div id="loading">Protokoll wird geladen…</div>
+  <div id="error" style="display:none"></div>
+  <div id="doc" style="display:none"></div>
+</div>
+
+<script>
+var API = '/ajax/v1.0';
+
+// ── Helpers ──────────────────────────────────────────────────────
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function mdHtml(text) {
+  if (!text || !text.trim()) return '';
+  if (/^\s*</.test(text)) return text;           // HTML (TinyMCE): direkt ausgeben
+  try { return marked.parse(text); } catch(e) { return '<p>'+esc(text)+'</p>'; }
+}
+
+function fmtDatetime(dt) {
+  if (!dt) return '—';
+  var tIdx = dt.indexOf('T');
+  if (tIdx === -1) return dt;
+  var date = dt.slice(0, tIdx);
+  var time = dt.slice(tIdx + 1, tIdx + 6);
+  return (time === '00:00' || !time) ? date : date + ' ' + time;
+}
+
+function today() { return new Date().toISOString().slice(0, 10); }
+
+function listName(listKey, symbol) {
+  if (typeof LISTS === 'undefined') return symbol;
+  var e = (LISTS[listKey]||[]).find(function(x){ return x.symbol===symbol; });
+  return e ? e.name : symbol;
+}
+
+function getParam(name) {
+  var params = new URLSearchParams(window.location.search);
+  return params.get(name) || '';
+}
+
+// ── Pill-Helfer ────────────────────────────────────────────────
+
+var PILL_CLS = {
+  persons: 'pill-person',
+  groups:  'pill-group',
+  orgs:    'pill-org',
+  topics:  'pill-topic'
+};
+
+function relPills(c) {
+  var h = '';
+  ['persons','groups','orgs','topics'].forEach(function(type) {
+    (c[type]||[]).forEach(function(r) {
+      h += '<span class="pill '+PILL_CLS[type]+'">'+esc(r.relation)+': '+esc(r.name)+'</span> ';
+    });
+  });
+  return h;
+}
+
+// ── Protokoll rendern ─────────────────────────────────────────
+
+function render(m) {
+  var chunks = m.chunks || [];
+  var html   = '';
+
+  // ── Deckblatt ──
+  var partNames = m.participantNames || m.participants || [];
+  var ptags = partNames.map(function(p) {
+    return '<span class="pill pill-person">'+esc(p)+'</span>';
+  }).join(' ');
+
+  html += '<div class="p-header">';
+  html += '<div class="p-label">Protokoll</div>';
+  html += '<div class="p-title">'+esc(m.title||'(Ohne Titel)')+'</div>';
+  html += '<div class="p-meta-row">';
+  html += '<div class="p-meta-item"><span class="p-meta-label">Datum</span><span class="p-meta-value">'+esc(m.date||'—')+'</span></div>';
+  if (ptags) {
+    html += '<div class="p-meta-item"><span class="p-meta-label">Teilnehmer ('+partNames.length+')</span><div class="p-participants">'+ptags+'</div></div>';
+  }
+  html += '<div class="p-meta-item"><span class="p-meta-label">Punkte</span><span class="p-meta-value">'+chunks.length+'</span></div>';
+  html += '</div></div>'; // .p-meta-row, .p-header
+
+  // ── Einleitung ──
+  if (m.intro && m.intro.trim()) {
+    html += '<div class="p-intro"><div class="md-out">'+mdHtml(m.intro)+'</div></div>';
+  }
+
+  // ── Inhaltsverzeichnis ──
+  if (chunks.length) {
+    html += '<div class="p-toc">';
+    html += '<div class="p-toc-title">Inhalt</div>';
+    html += '<ol>';
+    chunks.forEach(function(c, i) {
+      html += '<li><span class="ti-num">'+(i+1)+'.</span>' +
+        '<span class="ti-text">'+(c.title ? esc(c.title) : '<em style="color:var(--text-3)">Kein Titel</em>')+'</span></li>';
+    });
+    html += '</ol></div>';
+  }
+
+  // ── Punkte ──
+  if (chunks.length) {
+    html += '<div class="p-chunks-divider"><span>Punkte</span><hr></div>';
+
+    chunks.forEach(function(c, i) {
+      html += '<div class="p-chunk">';
+
+      // Kopf
+      html += '<div class="p-chunk-head">';
+      html += '<span class="p-chunk-num">'+(i+1)+'.</span>';
+      html += '<span class="p-chunk-title">'+(c.title ? esc(c.title) : '<em style="color:var(--text-3)">Kein Titel</em>')+'</span>';
+      html += '</div>';
+
+      // Text
+      if (c.text && c.text.trim()) {
+        html += '<div class="p-chunk-body"><div class="md-out">'+mdHtml(c.text)+'</div></div>';
+      }
+
+      // Tags
+      var tagsHtml = (c.tags||[]).map(function(t){ return '<span class="pill pill-tag">'+esc(t)+'</span>'; }).join(' ');
+      if (tagsHtml) {
+        html += '<div class="p-chunk-tags">'+tagsHtml+'</div>';
+      }
+
+      // Verweise
+      var refs = relPills(c);
+      if (refs.trim()) {
+        html += '<div class="p-refs"><div class="p-refs-title">Verweise</div><div class="p-refs-grid">'+refs+'</div></div>';
+      }
+
+      html += '</div>'; // .p-chunk
+    });
+  }
+
+  // ── Footer / Abschluss ──
+  if (m.footerTitle || (m.footerText && m.footerText.trim())) {
+    html += '<div class="p-footer">';
+    html += '<div class="p-footer-title">'+esc(m.footerTitle||'Abschluss')+'</div>';
+    if (m.footerText && m.footerText.trim()) {
+      html += '<div class="md-out">'+mdHtml(m.footerText)+'</div>';
+    }
+    html += '</div>';
+  }
+
+  // ── Termine-Gesamtübersicht ──
+  var allAppts = [];
+  chunks.forEach(function(c) {
+    (c.appointments||[]).forEach(function(a) {
+      allAppts.push($.extend({},a,{_chunk:c.title, _idx:chunks.indexOf(c)+1}));
+    });
+  });
+
+  html += '<div class="p-section">';
+  html += '<div class="p-section-head"><span class="p-section-title">Termine</span>';
+  if (allAppts.length) html += '<span class="p-section-count">'+allAppts.length+'</span>';
+  html += '</div>';
+
+  if (allAppts.length) {
+    allAppts.sort(function(a,b){ return (a.datetime||'').localeCompare(b.datetime||''); });
+    html += '<table class="p-tbl"><thead><tr><th>Art</th><th>Titel</th><th>Datum / Zeit</th><th>Punkt</th></tr></thead><tbody>';
+    allAppts.forEach(function(a) {
+      var apptLabel = listName('apptTypes', a.relation||'') || a.relation || '';
+      html += '<tr>' +
+        '<td><span class="pill pill-appt">'+esc(apptLabel)+'</span></td>' +
+        '<td>'+esc(a.title||'')+'</td>' +
+        '<td class="col-mono">'+esc(fmtDatetime(a.datetime))+'</td>' +
+        '<td class="col-muted">'+a._idx+'. '+esc(a._chunk||'')+'</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table>';
+  } else {
+    html += '<div class="empty-note">Keine Termine eingetragen.</div>';
+  }
+  html += '</div>';
+
+  // ── ToDo-Gesamtübersicht ──
+  var allTodos = [];
+  chunks.forEach(function(c) {
+    (c.todos||[]).forEach(function(t) {
+      allTodos.push($.extend({},t,{_chunk:c.title, _idx:chunks.indexOf(c)+1}));
+    });
+  });
+
+  html += '<div class="p-section">';
+  html += '<div class="p-section-head"><span class="p-section-title">ToDos</span>';
+  if (allTodos.length) html += '<span class="p-section-count">'+allTodos.length+'</span>';
+  html += '</div>';
+
+  if (allTodos.length) {
+    allTodos.sort(function(a,b){ return (a.due||'9999').localeCompare(b.due||'9999'); });
+    html += '<table class="p-tbl"><thead><tr><th></th><th>Aufgabe</th><th>Zuständig</th><th>Termin</th><th>Status</th><th>Punkt</th></tr></thead><tbody>';
+    allTodos.forEach(function(t) {
+      var late      = t.due && t.due < today();
+      var stateName = listName('todoStates', String(t.state||''));
+      html += '<tr>' +
+        '<td style="width:22px"><div class="p-todo-box" style="margin:0 auto"></div></td>' +
+        '<td>'+esc(t.task||'')+'</td>' +
+        '<td class="col-muted">'+esc(t.person||'—')+'</td>' +
+        '<td class="col-mono'+(late?' late':'')+'">'+esc(t.due||'—')+'</td>' +
+        '<td class="col-muted">'+esc(stateName)+'</td>' +
+        '<td class="col-muted">'+t._idx+'. '+esc(t._chunk||'')+'</td>' +
+      '</tr>';
+    });
+    html += '</tbody></table>';
+  } else {
+    html += '<div class="empty-note">Keine ToDos eingetragen.</div>';
+  }
+  html += '</div>';
+
+  return html;
+}
+
+// ── Laden ────────────────────────────────────────────────────────
+
+$(function() {
+  var id = getParam('id');
+
+  if (!id) {
+    $('#loading').hide();
+    $('#error').show().text('Keine Protokoll-ID angegeben. Aufruf: print.html?id=<uuid>');
+    return;
+  }
+
+  $.ajax({ url: API+'/minutes/minutes/'+id, method: 'GET' })
+    .done(function(res) {
+      if (!res || !res.Records || !res.Records.length) {
+        $('#loading').hide();
+        $('#error').show().text('Protokoll nicht gefunden (ID: '+id+')');
+        return;
+      }
+
+      var m = res.Records[0];
+      document.title = m.title ? 'Protokoll – '+m.title : 'Protokoll';
+      $('#toolbar-title').text(m.title || '(Ohne Titel)');
+
+      $('#loading').hide();
+      $('#doc').html(render(m)).show();
+    })
+    .fail(function() {
+      $('#loading').hide();
+      $('#error').show().text('Fehler beim Laden des Protokolls.');
+    });
+});
+</script>
+</body>
+</html>

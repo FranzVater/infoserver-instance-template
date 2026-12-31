@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE docs  [
+   <!ELEMENT docs        (doc*)>
+      <!ELEMENT doc        (#PCDATA)>
+
+      <!ATTLIST doc suffix       ID #REQUIRED>
+      <!ATTLIST doc processor    CDATA #IMPLIED>
+      <!ATTLIST doc skin         CDATA #IMPLIED>
+      <!ATTLIST doc pagetemplate CDATA #IMPLIED>
+]>
+
+<docs>
+
+   <!-- ========================================================================= -->
+   <!-- public branch for framework and other public stuff                        --> 
+   <!-- ========================================================================= -->
+   
+   <!-- special patterns first ! -->
+
+   <doc suffix="^index\.html"                                           processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Index Seite</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/index\.html"              processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Index Seite</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/index\.html"              processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Index Seite</doc>
+   <doc suffix="coop/works/[^/]+/wikipage/[^/]+/index\.html"            processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Index Seite</doc>
+
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/kontaktformblatt\.html"   processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Contact first call</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/kontakt-form\.html"       processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Contact filled form</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/search\.html"             processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Search</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/notfound\.html"           processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">System standard page "Document not found"</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/refused\.html"            processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Login Refused</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/noauth\.html"             processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Not authenticated</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/nopermission\.html"       processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Access Refused</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/myportal\.html"           processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Personal page</doc>
+
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/start\.html"              processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Index Seite</doc>
+
+   <!-- special, based on page template help -->
+   
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/pageinfo\.html"           processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_help.html">Page Info page</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/help\.html"               processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_help.html">Help page Seite</doc>
+
+   <!-- special patterns  -->
+
+   <doc suffix="coop/api/user/[^/]+/permissions/calendars"              processor="ct_api_cal.tcl"           skin="skin.site"     pagetemplate="">Webservice for auth, etc.</doc>
+   <doc suffix="coop/api/user/[^/]+/permissions/calendars/[^/]+"        processor="ct_api_cal.tcl"           skin="skin.site"     pagetemplate="">Webservice for auth, etc.</doc>
+
+   <!-- general patterns  -->
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/[^/]+\.html"              processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Wiki Page</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/pictures/[^/]+"           processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">wiki pictures in a subfolder "pictures"</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/files/[^/]+"              processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">appended files in a subfolder "files"</doc>
+   <doc suffix="coop/[^/]+/de/wikipage/[^/]+/sources/[^/]+"             processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_sources_1.html">appended files in a subfolder "sources"</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/skin/[^/]+"               processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">appended files in a subfolder "files"</doc>
+   <doc suffix="coop/public/[^/]+/pages/[^/]+/[^/]+"                    processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">appended files in the wiki folder itself</doc>
+
+
+
+  <!-- Nextcloud share files mit Zugriffskontrolle -->
+  <doc suffix="coop/nc/[^/]+/share/nc\.[^/]+/[^/]+"                     processor="ct_ncfile.tcl" skin="" pagetemplate="">Nextcloud share file</doc>                                                                                               
+  <doc suffix="coop/nc/[^/]+/share/nc\.[^/]+/[^/]+/[^/]+"               processor="ct_ncfile.tcl" skin="" pagetemplate="">Nextcloud share file (1. subfolder)</doc>                                                                               
+  <doc suffix="coop/nc/[^/]+/share/nc\.[^/]+/[^/]+/[^/]+/[^/]+"         processor="ct_ncfile.tcl" skin="" pagetemplate="">Nextcloud share file (2. subfolder)</doc>                                                                               
+
+
+   <!-- Photostock -->
+   <doc suffix="coop/photostock/[^/]+/[Pp]hotos/.+"                     processor=""                         skin=""              pagetemplate="">Photostock media files</doc>
+   <doc suffix="coop/photostock/[^/]+/[Pp]reviews/.+"                   processor=""                         skin=""              pagetemplate="">Photostock media preview files</doc>
+
+   <doc suffix="coop/members/[^/]+/pages/[^/]+/myportal\.html"          processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_web_1.html">Personal page</doc>
+   <doc suffix="coop/members/[^/]+/temp/.+"                             processor="ct_tempfile.tcl"          skin="skin.site"     pagetemplate="">Personal temporary document</doc>
+
+   <doc suffix="coop/temp/.+"                                           processor="ct_tempfile.tcl"          skin="skin.site"     pagetemplate="">Temporary document</doc>
+
+   <!-- for "wiki" even the files to be delivered directly are routed via processors to get the correct path! -->
+    <!-- =================================================================================================================================== -->
+
+   <!-- special wiki pages -->
+
+   <!-- session control url -->
+   <doc suffix="coop/[^/]+/[^/]+/wikipage/[^/]+/sessioncontrol.html"    processor="ct_session.tcl"             skin=""     pagetemplate="">Session control</doc>
+   <doc suffix="coop/[^/]+/[^/]+/wikipage/photostock/control.html"      processor="ct_photostock_control.tcl"  skin=""     pagetemplate="">PhotoStock control functions</doc>
+
+   <!-- standard wiki page -->
+
+   <doc suffix="coop/[^/]+/[^/]+/wikipage/[^/]+/[^/]+\.html"            processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_wiki_1.html">Wiki Page</doc>
+   <doc suffix="coop/[^/]+/[^/]+/wikipage/[^/]+/pictures/[^/]+"         processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_wiki_1.html">wiki pictures in a subfolder "pictures"</doc>
+   <doc suffix="coop/[^/]+/[^/]+/wikipage/[^/]+/images/[^/]+"           >wiki pictures in a subfolder "pictures"</doc>
+
+   <!-- wiki page subfolder contents BEGIN -->
+   <doc suffix="coop/[^/]+/[^/]+/wikipage/.*/_[^/]+\.html$"             processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_wiki_1.html">Wiki Sub Page</doc> 
+   <doc suffix="coop/[^/]+/[^/]+/wikipage/[^/]+/files/[^/]+\.html"      processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_empty.html">appended stand-alone files in a subfolder "files"</doc>
+   <doc suffix="coop/[^/]+/[^/]+/wikipage/[^/]+/[^/]+/[^/]+\.html"      processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_minimal.html">appended files in a subfolder</doc> 
+   <!-- wiki page subfolder contents END -->
+
+   <doc suffix="coop/[^/]+/[^/]+/wikipage/[^/]+/[^/]+"                  processor="ct_wikipage.tcl"          skin="skin.site"     pagetemplate="pt_wiki_1.html">appended files in the wiki folder itself</doc>
+
+
+    <!-- =================================================================================================================================== -->
+
+   <!-- direct delivery of public/external files from workbase rather than guibase -->
+   
+   <doc suffix="[^/]+/public_work[^/]+/[^/]+"                   >External files</doc>
+   <doc suffix="[^/]+/public_work[^/]+/[^/]+/[^/]+"             >External files</doc>
+   <doc suffix="[^/]+/public_work[^/]+/[^/]+/[^/]+/[^/]+"       >External files</doc>
+   <doc suffix="[^/]+/public_work[^/]+/[^/]+/[^/]+/[^/]+/[^/]+" >External files</doc>
+
+   <!-- end of direct delivery of public/external files -->
+
+   <!-- direct delivery of temporary files -->
+   <doc suffix="/temp/out/[^/]+" />
+
+   <doc suffix="[^/]+/styles/[^/]+/[^/]+\.[^/]+"                >Styles (stylesheets, pictures)</doc>
+   <doc suffix="[^/]+/js/[^/]+\.[^/]+"                          >Java-Script</doc>
+   <doc suffix="[^/]+/images/[^/]+" />
+   <doc suffix="[^/]+/dias/[^/]+/[^/]+"                         >Slide shows</doc>
+   <doc suffix="[^/]+/pictures/[^/]+\.[^/]+" />
+   <doc suffix="/works/calendars/de/calendars/extern\.ics" />
+</docs>
