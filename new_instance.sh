@@ -88,6 +88,25 @@ if [ $WITH_DB = 1 ]; then
    fi
 fi
 
+if [ $WITH_DB = 1 ]; then
+   if sudo -u postgres psql -Atc "SELECT 1 FROM pg_roles WHERE rolname = '$DB_USER'" | grep -q 1; then
+      NEW_ROLE=0
+      if [ -z "${DB_PASSWORD:-}" ]; then
+         if [ -t 0 ]; then
+            read -rsp "Passwort des vorhandenen Datenbankbenutzers $DB_USER: " DB_PASSWORD; echo
+         fi
+         [ -n "${DB_PASSWORD:-}" ] || { echo "Fehler: Datenbankbenutzer $DB_USER existiert; sein Passwort in DB_PASSWORD angeben oder mit --db-user einen neuen Benutzer wählen." >&2; exit 1; }
+      fi
+      PGPASSWORD="$DB_PASSWORD" psql -h localhost -U "$DB_USER" -d postgres -Atc "SELECT 1" >/dev/null 2>&1 \
+         || { echo "Fehler: Anmeldung als Datenbankbenutzer $DB_USER mit diesem Passwort fehlgeschlagen." >&2; exit 1; }
+   else
+      NEW_ROLE=1
+      DB_PASSWORD="${DB_PASSWORD:-$(openssl rand -hex 16)}"
+   fi
+else
+   DB_PASSWORD="${DB_PASSWORD:-}"
+fi
+
 echo "== Instanz $INST"
 
 # ── 1. Dateien aus der Vorlage ──────────────────────────────────────────────
@@ -149,20 +168,6 @@ PWSalt=$(openssl rand -hex 8)
 ThisDomain=$DOMAIN
 AdminAccounts=2005000
 EOF
-
-if [ $WITH_DB = 1 ]; then
-   if sudo -u postgres psql -Atc "SELECT 1 FROM pg_roles WHERE rolname = '$DB_USER'" | grep -q 1; then
-      if [ -z "${DB_PASSWORD:-}" ]; then
-         read -rsp "Passwort des vorhandenen Datenbankbenutzers $DB_USER: " DB_PASSWORD; echo
-      fi
-      NEW_ROLE=0
-   else
-      DB_PASSWORD="${DB_PASSWORD:-$(openssl rand -hex 16)}"
-      NEW_ROLE=1
-   fi
-else
-   DB_PASSWORD="${DB_PASSWORD:-}"
-fi
 
 cat > "$CONF/server.ini" <<EOF
 [PortalDatabase]
