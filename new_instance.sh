@@ -59,7 +59,7 @@ ask() {   # ask <variable> <frage> [<vorgabe>]
    local cur="${!1}"
    [ -n "$cur" ] && return
    local def="${3:-}" ans
-   read -rp "$2${def:+ [$def]}: " ans
+   if [ -t 0 ]; then read -rp "$2${def:+ [$def]}: " ans || ans=""; else ans=""; fi   # ohne Terminal: Vorgabe
    printf -v "$1" '%s' "${ans:-$def}"
    [ -n "${!1}" ] || { echo "Fehler: $2 fehlt." >&2; exit 1; }
 }
