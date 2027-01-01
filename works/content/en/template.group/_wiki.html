@@ -1,0 +1,77 @@
+
+#[SetGroupID]#
+
+
+<h3>Group: #[UserGroupData -which nickname]#</h3>
+
+<h5>Members</h5>
+
+#[GruppenMitgliederListe -query ArbeitsgruppenMitglieder -col1 vorname -colname1 "First name" -col2 name -colname2 Name -col3 telefon -colname3 Tel. -col4 email -colname4 eMail]# 
+
+<div style="border:1px solid blue;margin-top:2em;padding-left:4em;background-image:url('../skin.site/skin/icons/pencil.svg');background-repeat: no-repeat;background-size:22px;background-position:1.2em 0.6em;">
+#[MailToGroupLink -query ArbeitsgruppenMitglieder]#
+</div>
+
+#[LinkCoopDocs -select publisher -groups $(groups) -headline "Working folders of this group:"    -h 4 -self 1 -doctypes ablage]#
+#[DocLink -class newnavigation -checkid $(groups) -href "../portal.admin.pages/pageform.html?action=newPage&doctype=info&publisher=$(groups)&owner=$(groups)&contribute=$(groups)&audience=$(groups)" -title "Create new page"]#
+#[LinkCoopDocs -select audience  -groups $(groups) -headline "Working folders for this group:" -h 4 -self 0 -doctypes ablage]#
+
+<h4>Minutes</h4>
+#[MinutesGroupList -groups $(groups) -class downnavigation -kind sitzung -limit 50 -href ../portal.minutes/view.html]#
+#[DocLink -class newnavigation -checkid $(groups) -href "../portal.minutes/view.html?group=$(groups)&kind=sitzung" -title "New meeting minutes"]#
+
+<h4>Case tracking</h4>
+#[IssuesGroupList -groups $(groups) -class downnavigation -limit 50 -href ../portal.issues/_wiki.html]#
+#[DocLink -class newnavigation -checkid $(groups) -href "../portal.issues/_wiki.html?group=$(groups)" -title "New action or case"]#
+
+<h4>ToDo</h4>
+#[DocLink -class downnavigation  -groups $(groups) -title "ToDo list (open items)"          -href  "../portal.todolist/_wiki.html?query=ToDo_NachGruppen&status=1,2&groups=$(groups)&col1=text&colname1=Text&col2=responsible&colname2=Responsible&col3=duedate&colname3=Due date&col4=priority&colname4=Priority&col5=status&colname5=Status"]#  
+#[DocLink -class downnavigation  -groups $(groups) -title "ToDo list (open and completed items)" -href  "../portal.todolist/_wiki.html?query=ToDo_NachGruppen&status=1,2,8&groups=$(groups)&col1=text&colname1=Text&col2=responsible&colname2=Responsible&col3=duedate&colname3=Due date&col4=priority&colname4=Priority&col5=status&colname5=Status"]#  
+#[DocLink -class downnavigation  -groups $(groups) -title "Closed items"                      -href  "../portal.todolist/_wiki.html?query=ToDo_NachGruppen&status=9&groups=$(groups)&col1=text&colname1=Text&col2=responsible&colname2=Responsible&col3=duedate&colname3=Due date&col4=priority&colname4=Priority&col5=status&colname5=Status"]#  
+
+<h4>Communication</h4>
+#[ComlogListLink -publisher $(groups)]#
+
+
+<h4>Discussions:</h4>
+
+<!--
+<h5>Alle Diskussionen</h5>
+#[ThreadsGroupList -groups $(groups) -status *  -href ../portal.threads/view.html -class downnavigation]#
+-->
+<h5>Active discussions</h5>
+#[ThreadsGroupList -groups $(groups)  -href ../portal.threads/view.html -class downnavigation]#
+
+#[DocLink -class newnavigation -checkid $(groups) -href "../portal.threads/view.html?group=$(groups)" -title "New discussion"]#
+
+<h5>Finished discussions</h5>
+#[ThreadsGroupList -groups $(groups) -status finished  -href ../portal.threads/view.html -class downnavigation]#
+<h5>Closed discussions</h5>
+#[ThreadsGroupList -groups $(groups) -status closed  -href ../portal.threads/view.html -class downnavigation]#
+
+<!--
+#[DocLink -class newnavigation -checkid $(groups) -href "../portal.admin.pages/pageform.html?action=newPage&doctype=thread&f_publisher=$(groups)&template=template.thread1&shortcut=true"  -title "Neue öffentliche Diskussion beginnen"]#
+#[DocLink -class newnavigation -checkid $(groups) -href "../portal.admin.pages/pageform.html?action=newPage&doctype=communication&f_publisher=$(groups)&template=template.thread1&shortcut=true"  -title "Neue interne Diskussion beginnen"]#
+-->
+
+<!-- <h4>Seiten</h4> -->
+
+<!-- # [ WikiIndex -pattern "works/de/%.%.$(groups).%" -show "doc"]# -->
+
+<h4>Pages published by this group:</h4>
+<h5>Info pages</h5>
+
+#[WikiIndex -publisher $(groups) -doctype info -show "title"]#
+
+<h5>Filing folders</h5>
+#[WikiIndex -publisher $(groups) -doctype ablage -show "title"]#
+
+<!--
+<h4>Seiten anlegen</h4>
+
+# [ DocLink -class newnavigation -checkid $(groups) -href "../portal.admin.pages/pageform.html?action=newPage&doctype=info"  -title "Neue Info-Seite anlegen"]#
+# [ DocLink -class newnavigation -checkid $(groups) -href "../portal.admin.pages/pageform.html?action=newPage&doctype=protokolle&path3=$(groups)&owner=$(groups)&publisher=$(groups)&contribute=$(groups)&audience=$(groups)"  -title "Neue Protokoll-Seite anlegen"]#
+-->
+
+         
+   

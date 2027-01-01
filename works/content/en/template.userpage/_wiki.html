@@ -1,0 +1,38 @@
+#[SetUserID]#
+
+
+<h3>My groups</h3>
+
+#[GruppenListe -query ListOfWorkingGroups -links 1 -sort nickname -filter "*" -membership mine]#
+
+<!--
+<h3>Meine Interessen-Gruppen (Peer Groups)</h3>
+
+#[GruppenListe -query ListOfPeerGroups -links 1 -sort nickname -filter "*" -landingpage "peergroup.html" -membership mine]#
+-->
+
+<!--
+<div class="navtile_row">
+   #[NavTile -href "../index_$(name)/_wiki.html" -groups $(groups) -text "Documents" -color cyan  ]#
+</div>
+-->
+
+<h4>Case tracking</h4>
+#[IssuesGroupList -groups mine -class downnavigation -limit 50 -href ../portal.issues/_wiki.html]#
+
+
+<h4>ToDo</h4>
+
+#[DocLink -class downnavigation  -groups $(groups) -title "ToDo list (open items)"  -href  "../portal.todolist/_wiki.html?status=1,2&groups=$(groups)&col1=text&colname1=Text&col2=responsible&colname2=Responsible&col3=duedate&colname3=Due date&col4=priority&colname4=Priority&col5=status&colname5=Status"]#  
+<h4>Communication</h4>
+#[ComlogListLink -publisher @user]#
+
+
+<h4>Active discussions:</h4>
+
+#[ThreadsGroupList -groups mine  -href ../portal.threads/view.html -class downnavigation]#
+
+
+
+        
+   

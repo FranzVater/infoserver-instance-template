@@ -1,0 +1,58 @@
+/* File: skin.site/skin/corporate.css (Corporate Design der Instanz; neutrale Vorlage, in der Instanz anpassen) */
+
+@import url(../fonts/font-sourcesanspro.css);
+
+
+/* Global variables */
+:root {
+   --header-bg: #34495e;
+   --color-dark:#34495e;
+   --header-color: white;
+   --footer-bg: #34495e;
+   --footer-color:white;
+   --body-bg: #fff;
+   --leftcol-bg: #d6dee6;
+   --main-bg:#fff;
+   --content-bg: #fff;
+   --content-h1-color:#34495e;
+   --rightcol-bg: #d6dee6;
+   --sidenote-bg: beige;
+   --standard-font-family: "Source Sans Pro", Helvetica, sans-serif;
+   --header-font-family: "Source Sans Pro", Helvetica, sans-serif;
+   --code-font-family: "Courier New", Courier, Monospace;
+   --code-bg:#ddd;
+   --applink-bg: #d6dee6;
+   --applink-bg-disabled: #c4ccd4;
+   --text-disabled: #555555;
+
+/* for issues */
+  --bg:        #f5f2ec;
+  --surface:   #ffffff;
+  --border:    #bfb9b0;
+  --border2:   #a09890;
+  --accent:    #1a3a2e;
+  --accent-l:  #2e7d56;
+  --accent-xl: #c8e8d6;
+  --accent-soft:  #dff2e6;   /* light background, e.g. topic pills */
+  --accent-hover: #a8d4bc;   /* hover on light accent buttons */
+  --accent-dark:  #122a20;   /* hover on dark accent buttons */
+  --accent-text:  #0e4d26;   /* dark text on light accent backgrounds */
+  --warm:      #7a3510;
+  --warm-l:    #f0e0d4;
+  --text:      #0f0e0b;
+  --text-2:    #2e2b27;
+  --text-3:    #5a554e;
+  --danger:    #a8281a;
+  --danger-l:  #fce8e6;
+  --gold:      #7a5600;
+  --gold-l:    #f5e8c0;
+  --r:         6px;
+  --shadow:    0 1px 4px rgba(0,0,0,.14), 0 1px 2px rgba(0,0,0,.10);
+  --shadow-md: 0 4px 12px rgba(0,0,0,.13), 0 2px 4px rgba(0,0,0,.08);
+  --status-open-bg: gold;
+  --status-closed-bg: orange; 
+  --status-open: black;
+  --status-closed: black; 
+  --mono:      'Courier New', Courier, monospace;
+
+}

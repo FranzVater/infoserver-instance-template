@@ -1,0 +1,1134 @@
+<!DOCTYPE html>
+
+<html lang="en">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>#[DocTitle]#</title>
+      <link rel="stylesheet" href="../../wikipage/#[ThisTemplate]#/skin/screen.css?v=20261025"  type="text/css" media="screen">
+      <link rel="stylesheet" href="../../wikipage/#[ThisTemplate]#/skin/threads.css" type="text/css">
+      <link rel="stylesheet" href="../../wikipage/#[ThisTemplate]#/skin/print.css?v=20261025"   type="text/css" media="print">
+      <link rel="icon"       href="../../wikipage/#[ThisTemplate]#/skin/favicon.png" type="image/png" sizes="64x64">
+      <link rel="apple-touch-icon" href="../../wikipage/#[ThisTemplate]#/skin/apple-touch-icon.png">
+
+      #[GetProcessingInfo -format meta]#
+      <meta name="keywords"    content="#[Keywords]#">
+      <meta name="title"       content="#[DocTitle]#">
+      <meta name="description" content="#[DocTitle]#">
+
+      <script src="/public/js/jquery/jquery.js"></script>
+      <script src="/public/js/jquery/jquery-ui.js"></script>
+      <script>$(function(){ $(".datepicker").datepicker({dateFormat:'yy-mm-dd', firstDay:1, changeMonth:true, changeYear:true, yearRange:'c-100:c+10'}); });</script>
+      <link  rel="stylesheet" href="/public/js/jquery/css/jquery-ui.css" type="text/css" media="screen">
+      <link  rel="stylesheet" href="/public/js/chosen/chosen.css" type="text/css">
+      <script src="/public/js/chosen/chosen.jquery.min.js"></script>
+      <script src="/public/js/videt/marked.min.js"></script>
+      <script src="/public/js/tinymce/tinymce.min.js"></script>
+
+      #[StyleControl]#
+   </head>
+
+<body>
+   <header>
+      <img class="logo" src="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/logo.png" alt="logo">
+      <span class="site-title">__PORTAL_TITLE__</span>
+      <form class="search-form" action="#[URLBase]#/works/#[Lang]#/wikipage/portal.suche/_wiki.html" method="get">
+         <label for="searchfor">Search:</label>
+         <input type="text" id="searchfor" name="q">
+      </form>
+
+   #[UserWidget]#
+   </header>
+
+   <main>
+      <aside class="leftnavi">
+         #[NavigationDynamic]#
+         #[NavigationLeft]#
+      </aside>
+
+      <section class="content">
+         #[SessionMessage]#
+         #[Content]#
+      </section>
+
+      <aside class="side">
+         #[Sidenotes]#
+         #[SidekicksShow -select wiki]#
+      </aside>
+   </main>
+
+   <footer class="footer">
+      <div class="footer-left">
+         <span class="footer-text">#[ThisDocName]#</span>
+         #[PageInfoButton]#
+         <!-- page menu -->
+         #[PageFunctions]#
+      </div>
+      <div class="footer-center">
+         <a href="#[URLBase]#/public/#[Lang]#/pages/site/impressum.html">Legal notice</a>
+         <a href="#[URLBase]#/public/#[Lang]#/pages/site/haftungsausschluss.html">Disclaimer</a>
+         <a href="#[URLBase]#/public/#[Lang]#/pages/site/datenschutz.html">Privacy</a>
+      </div>
+      <div class="footer-right">
+         <span>#[Copyright]#</span>
+      </div>
+   </footer>
+
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  KONFIGURATION (vom Infoserver eingebettet)
+// ══════════════════════════════════════════════════════════════════
+
+#[ThreadsConfig]#
+
+var API          = '/ajax/v1.0';
+var TINYMCE_BASE = '/public/js/tinymce';
+var STRAND_COLORS = [1, 2, 3, 4, 5];
+
+// ── Hilfsfunktionen ───────────────────────────────────────────────
+
+function uid() {
+  // UUID wie in Comlogs/Protokollen/Issues und is_docs.uuid; crypto statt Math.random
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  var h = Array.from(b).map(function(x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function mdHtml(text) {
+  if (!text || !text.trim()) return '';
+  if (/^\s*</.test(text)) return text;
+  try { return marked.parse(text); } catch(e) { return esc(text); }
+}
+
+function fmtTs(ts) {
+  if (!ts) return '';
+  return ts.replace('T', ' ').slice(0, 16);
+}
+
+function toast(msg, type) {
+  var t = $('<div class="toast ' + (type||'') + '">').text(msg);
+  $('#toasts').append(t);
+  setTimeout(function() { t.fadeOut(300, function() { t.remove(); }); }, 2800);
+}
+
+function initChosenSingle(selector) {
+  $(selector).chosen({ allow_single_deselect: true, no_results_text: 'Nicht gefunden', width: '100%' });
+}
+
+function pgOpts(sel) {
+  var s = String(sel || '');
+  var o = '<option value=""></option>';
+  (PERM_GROUPS || []).forEach(function(g) {
+    o += '<option value="'+esc(g.symbol)+'"'+(g.symbol===s?' selected':'')+'>'+esc(g.name)+'</option>';
+  });
+  if (s && !(PERM_GROUPS||[]).some(function(g){ return g.symbol===s; }))
+    o += '<option value="'+esc(s)+'" selected>'+esc(s)+'</option>';
+  return o;
+}
+
+function tinyConfig(extra) {
+  return $.extend({
+    base_url:     TINYMCE_BASE,
+    suffix:       '.min',
+    license_key:  'gpl',
+    promotion:    false,
+    menubar:      false,
+    statusbar:    false,
+    plugins:      'lists link table image code searchreplace',
+    toolbar:      'undo redo | bold italic underline strikethrough | bullist numlist | blocks styles | link | table | image | code | searchreplace | removeformat',
+    block_formats:'Paragraph=p; Heading 1=h1; Heading 2=h2; Heading 3=h3; Preformatted=pre',
+    style_formats: [{ title: 'Character formats', items: [
+      { title: 'Code',         inline: 'code' },
+      { title: 'Keyboard shortcut', inline: 'kbd'  },
+      { title: 'Highlighted',     inline: 'mark' },
+      { title: 'Superscript', inline: 'sup'  },
+      { title: 'Subscript', inline: 'sub'  },
+      { title: 'Note',      inline: 'span', classes: 'hinweis' },
+      { title: 'Important',      inline: 'span', classes: 'wichtig' },
+      { title: 'OK',           inline: 'span', classes: 'ok'      }
+    ]}],
+    height:      320,
+    skin:        'oxide',
+    content_css: ['/public/js/tinymce/skins/content/default/content.min.css',
+                  '#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/threads.css']
+  }, extra || {});
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════════
+
+var S = {
+  list:      [],     // thread list items from GET list
+  listLoaded: false, // true once loadList() has completed at least once
+  thread:  null,     // full thread object from GET single
+  editorFor: null    // { postid: '...' | 'new', refid: '...' } — open editor
+};
+
+
+// ══════════════════════════════════════════════════════════════════
+//  API-CALLS
+// ══════════════════════════════════════════════════════════════════
+
+function loadList() {
+  return $.ajax({ url: API+'/threads/threads', method: 'GET' })
+    .done(function(res) {
+      S.list = (res && res.Records) || [];
+      S.listLoaded = true;
+      renderSidebar();
+    });
+}
+
+function loadThread(id) {
+  return $.ajax({ url: API+'/threads/threads/'+encodeURIComponent(id), method: 'GET' })
+    .done(function(res) {
+      if (res && res.Records && res.Records.length) {
+        S.thread  = res.Records[0];
+        S.editorFor = null;
+        renderThread();
+        renderSidebar();
+      }
+    })
+    .fail(function(xhr) {
+      var msg = 'Loading failed';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      toast(msg, 'error');
+    });
+}
+
+function putThread(body, onDone) {
+  $.ajax({ url: API+'/threads/threads/'+encodeURIComponent(body.id),
+           method: 'PUT', contentType: 'application/json', data: JSON.stringify(body) })
+    .done(function(res) {
+      if (res && res.Result && res.Result !== 'OK') {
+        toast(res.Message || 'Saving failed', 'error');
+        return;
+      }
+      if (onDone) onDone();
+    })
+    .fail(function(xhr) {
+      var msg = 'Saving failed';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      toast(msg, 'error');
+    });
+}
+
+function putPost(postid, body, onDone, onFail) {
+  $.ajax({ url: API+'/threads/posts/'+encodeURIComponent(postid),
+           method: 'PUT', contentType: 'application/json', data: JSON.stringify(body) })
+    .done(function() { if (onDone) onDone(); })
+    .fail(function(xhr) {
+      var msg = 'The post could not be saved';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      toast(msg, 'error');
+      if (onFail) onFail();
+    });
+}
+
+function deletePost(postid, onDone) {
+  $.ajax({ url: API+'/threads/posts/'+encodeURIComponent(postid), method: 'DELETE' })
+    .done(function() { if (onDone) onDone(); })
+    .fail(function(xhr) {
+      var msg = 'Deleting failed';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      toast(msg, 'error');
+    });
+}
+
+function deleteThread(id, onDone) {
+  $.ajax({ url: API+'/threads/threads/'+encodeURIComponent(id), method: 'DELETE' })
+    .done(function() { if (onDone) onDone(); })
+    .fail(function(xhr) {
+      var msg = 'Deleting failed';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      toast(msg, 'error');
+    });
+}
+
+function loadFiles(threadid, onDone) {
+  $.ajax({ url: API+'/threads/files/'+encodeURIComponent(threadid), method: 'GET' })
+    .done(function(res) {
+      var files = (res && res.Records) || [];
+      if (onDone) onDone(files);
+    })
+    .fail(function() { if (onDone) onDone([]); });
+}
+
+function deleteFile(threadid, filename, onDone) {
+  $.ajax({
+    url: API+'/threads/files/'+encodeURIComponent(filename)+'?threadid='+encodeURIComponent(threadid),
+    method: 'DELETE'
+  })
+    .done(function() { if (onDone) onDone(); })
+    .fail(function(xhr) {
+      var msg = 'Deleting failed';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      toast(msg, 'error');
+    });
+}
+
+function buildFileSectionHtml(threadid, isPublisher, lang) {
+  lang = lang || 'de';
+  var uploadUrl = '/filebrowser?command=fileupload&type=thread'
+    + '&dir=coop/works/' + encodeURIComponent(lang) + '/thread.' + encodeURIComponent(threadid)
+    + '&subdir=files&back=' + encodeURIComponent(location.pathname + location.search);
+  var html = '<div class="thread-files" id="thread-files">';
+  html += '<div class="section-label">Attachments</div>';
+  html += '<div id="file-list-area"><em style="color:var(--text-3);font-size:13px">Loading…</em></div>';
+  if (isPublisher) {
+    html += '<div style="margin-top:8px">';
+    html += '<form id="upload-form" action="' + esc(uploadUrl) + '" method="POST"'
+          + ' enctype="multipart/form-data" target="upload-frame">';
+    html += '<label class="btn btn-outline btn-sm" style="cursor:pointer">';
+    html += '&#x1F4CE; Attach file';
+    html += '<input type="file" name="uploadfile" style="display:none" onchange="this.form.submit();this.value=\'\'">';
+    html += '</label>';
+    html += '</form>';
+    html += '<iframe name="upload-frame" id="upload-frame" style="display:none"></iframe>';
+    html += '</div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function renderFileList(threadid, files, isPublisher) {
+  if (!files || !files.length) {
+    $('#file-list-area').html('<em style="color:var(--text-3);font-size:13px">No attachments</em>');
+    return;
+  }
+  var html = '<table class="file-list-table">';
+  files.forEach(function(f) {
+    html += '<tr>';
+    html += '<td><a href="' + esc(f.url) + '" target="_blank">' + esc(f.name) + '</a></td>';
+    html += '<td style="color:var(--text-3);font-size:12px">' + esc(f.date) + '</td>';
+    if (isPublisher) {
+      html += '<td><button class="btn btn-ghost btn-xs act-delfile"'
+            + ' data-tid="' + esc(threadid) + '" data-fname="' + esc(f.name) + '">✕</button></td>';
+    }
+    html += '</tr>';
+  });
+  html += '</table>';
+  $('#file-list-area').html(html);
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  SIDEBAR
+// ══════════════════════════════════════════════════════════════════
+
+function renderSidebar() {
+  var cur = S.thread && S.thread.id;
+  if (!S.listLoaded) {
+    $('.mnav').removeClass('active');
+    if (cur) $('[data-id="'+cur+'"]').addClass('active');
+    return;
+  }
+  var html = '';
+  if (!S.list.length) {
+    html = '<div style="padding:10px 14px;font-size:12px;color:rgba(255,255,255,.35)">No discussions</div>';
+  } else {
+    S.list.forEach(function(t) {
+      var act   = cur === t.id ? ' active' : '';
+      var badge = t.hasNew ? '<span class="nbadge" title="New posts"></span>' : '';
+      var meta  = (t.postCount || 0) + ' posts';
+      if (t.status && t.status !== 'open') {
+        meta += ' · ' + (t.status === 'finished' ? 'Finished' : 'Closed');
+      }
+      html += '<div class="mnav'+act+'" data-id="'+esc(t.id)+'">' +
+        '<span class="ntitle">'+esc(t.title||'(Untitled)')+'</span>' +
+        '<span class="nmeta">' + badge + esc(meta) + '</span>' +
+        '</div>';
+    });
+  }
+  $('#mnav-items').html(html);
+
+  if (WRITABLE) { $('#btn-new-thread').show(); }
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  STRAND-GRUPPIERUNG
+// ══════════════════════════════════════════════════════════════════
+
+// Verteilt die Posts eines Threads auf Anzeigegruppen:
+//   { type:'workspace', post, versions }
+//   { type:'post',      post, versions }
+//   { type:'strand',    rootPost, color, posts:[{post,versions}] }
+//
+// Reihenfolge: Arbeitsbereiche zuerst, dann eigenständige Posts + Stränge
+// gemischt nach Timestamp des ersten Posts.
+function buildDisplayGroups(posts) {
+  var byId = {};
+  posts.forEach(function(p) { byId[p.postid] = p; });
+
+  // Gruppen-Arrays
+  var workspacePosts = [];
+  var versionMap     = {};   // refpostid → [version posts] (change=true)
+  var standalonePosts = [];  // referencepostid='0', change=false, not workspace
+  var replyPosts     = [];   // referencepostid≠'0', change=false, not workspace
+
+  posts.forEach(function(p) {
+    if (p.change) {
+      var ref = p.referencepostid || '0';
+      if (!versionMap[ref]) versionMap[ref] = [];
+      versionMap[ref].push(p);
+    } else if (p.publisherEditable || p.contributorEditable) {
+      workspacePosts.push(p);
+    } else if (!p.referencepostid || p.referencepostid === '0') {
+      standalonePosts.push(p);
+    } else {
+      replyPosts.push(p);
+    }
+  });
+
+  // Für jeden Reply: Strang-Wurzel finden (nächster standalone/workspace Post in der Kette)
+  function strandRoot(post) {
+    var current = post;
+    var seen = {};
+    while (current.referencepostid && current.referencepostid !== '0') {
+      if (seen[current.postid]) return null;  // Zyklus-Schutz
+      seen[current.postid] = true;
+      var parent = byId[current.referencepostid];
+      if (!parent) return null;
+      if (!parent.referencepostid || parent.referencepostid === '0' || parent.change) return parent;
+      current = parent;
+    }
+    return current;
+  }
+
+  // Stränge aufbauen: rootId → [reply posts]
+  var strandMap = {};
+  replyPosts.forEach(function(p) {
+    var root = strandRoot(p);
+    var rootId = root ? root.postid : '__orphan__';
+    if (!strandMap[rootId]) strandMap[rootId] = [];
+    strandMap[rootId].push(p);
+  });
+
+  // Stränge nach Timestamp sortieren
+  Object.keys(strandMap).forEach(function(rid) {
+    strandMap[rid].sort(function(a, b) {
+      return (a.timestamp || '').localeCompare(b.timestamp || '');
+    });
+  });
+
+  // Alle Change-Posts eines Workspace-Posts rekursiv sammeln (flattened chain)
+  function collectVersionChain(rootId) {
+    var all = [], queue = [rootId], seen = {};
+    while (queue.length) {
+      var id = queue.shift();
+      if (seen[id]) continue;
+      seen[id] = true;
+      (versionMap[id] || []).forEach(function(v) { all.push(v); queue.push(v.postid); });
+    }
+    return all;
+  }
+
+  // Ergebnis aufbauen
+  var result = [];
+  var colorIdx = 0;
+
+  // Arbeitsbereiche zuerst — neueste Version als Current, ältere + Original ins Versions-Array
+  workspacePosts.forEach(function(p) {
+    var allVersions = collectVersionChain(p.postid);
+    if (!allVersions.length) {
+      result.push({ type: 'workspace', post: p, versions: [] });
+      return;
+    }
+    allVersions.sort(function(a, b) { return (a.timestamp || '').localeCompare(b.timestamp || ''); });
+    var latest  = allVersions[allVersions.length - 1];
+    var older   = allVersions.slice(0, allVersions.length - 1);
+    older.unshift(p);   // Original ist älteste Version
+    result.push({ type: 'workspace', post: latest, versions: older });
+  });
+
+  // Eigenständige Posts + ihre Stränge
+  standalonePosts.forEach(function(p) {
+    result.push({ type: 'post', post: p, versions: versionMap[p.postid] || [] });
+
+    var strand = strandMap[p.postid];
+    if (strand && strand.length) {
+      var color = STRAND_COLORS[colorIdx % STRAND_COLORS.length];
+      colorIdx++;
+      result.push({
+        type: 'strand',
+        rootPost: p,
+        color: color,
+        posts: strand.map(function(sp) {
+          return { post: sp, versions: versionMap[sp.postid] || [] };
+        })
+      });
+    }
+  });
+
+  // Verwaiste Replies (Wurzel nicht gefunden) am Ende als normale Posts
+  var orphans = strandMap['__orphan__'] || [];
+  orphans.forEach(function(p) {
+    result.push({ type: 'post', post: p, versions: versionMap[p.postid] || [] });
+  });
+
+  return result;
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  THREAD RENDERN
+// ══════════════════════════════════════════════════════════════════
+
+function renderThread() {
+  var t = S.thread;
+  if (!t) return;
+  var isOpen  = !t.status || t.status === 'open';
+  var canPost = WRITABLE && isOpen;
+
+  // Topbar
+  var badgeClass = t.status === 'finished' ? 'badge-finished' : (t.status === 'closed' ? 'badge-closed' : 'badge-open');
+  var badgeLabel = t.status === 'finished' ? 'Finished' : (t.status === 'closed' ? 'Closed' : 'Active');
+  $('#topbar-title').html(
+    '<span style="font-style:italic;color:var(--text-3);font-size:12px">Discussion /</span> ' + esc(t.title||'(Untitled)')
+  );
+  var topRight =
+    '<span class="badge '+badgeClass+'" style="margin-right:4px">'+esc(badgeLabel)+'</span>';
+  if (t.deadline) {
+    topRight += '<span class="text-sm text-muted">Deadline: '+esc(t.deadline.slice(0,10))+'</span>';
+  }
+  if (t.isPublisher) {
+    topRight += '<button class="btn btn-outline btn-sm" id="btn-admin">⚙ Verwalten</button>';
+    topRight += '<button class="btn btn-danger btn-sm" id="btn-del-thread">✕ Delete</button>';
+  }
+  $('#topbar-right').html(topRight);
+
+  var groups = buildDisplayGroups(t.posts || []);
+  var html   = '';
+
+  var workspaces  = groups.filter(function(g) { return g.type === 'workspace'; });
+  var discussions = groups.filter(function(g) { return g.type !== 'workspace'; });
+
+  if (workspaces.length) {
+    html += '<div class="section-label">Workspaces</div>';
+    workspaces.forEach(function(g) {
+      html += buildPostHtml(g.post, g.versions, 'workspace', canPost, t.isPublisher);
+    });
+  }
+
+  if (discussions.length || canPost) {
+    html += '<div class="section-label">Discussion</div>';
+    discussions.forEach(function(g) {
+      if (g.type === 'post') {
+        html += buildPostHtml(g.post, g.versions, 'standalone', canPost, t.isPublisher);
+      } else if (g.type === 'strand') {
+        html += buildStrandHtml(g, canPost, t.isPublisher);
+      }
+    });
+  }
+
+  // Neuer-Beitrag-Bereich
+  if (canPost) {
+    html += buildNewPostAreaHtml();
+  }
+
+  // Dateibereich (immer anzeigen; Upload nur für Publisher)
+  html += buildFileSectionHtml(t.id, t.isPublisher, 'de');
+
+  $('#content').html(html);
+
+  // load bubblet nicht → direkt binden; Flag verhindert Fehlauslösung beim leeren iframe
+  var uploadPending = false;
+  $(document).on('change', '#upload-form input[type=file]', function() {
+    uploadPending = true;
+  });
+  $('#upload-frame').on('load', function() {
+    if (!uploadPending) return;
+    uploadPending = false;
+    toast('File uploaded');
+    loadFiles(t.id, function(files) {
+      renderFileList(t.id, files, t.isPublisher);
+    });
+  });
+
+  // Dateiliste laden
+  loadFiles(t.id, function(files) {
+    renderFileList(t.id, files, t.isPublisher);
+  });
+
+  // Initiale Editor-Wiederherstellung (z.B. nach Reload eines Drafts)
+  if (S.editorFor) {
+    openEditor(S.editorFor.refid, S.editorFor.isEdit, S.editorFor.editPost);
+  }
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  POST-HTML
+// ══════════════════════════════════════════════════════════════════
+
+function buildPostHtml(post, versions, cssClass, canPost, isPublisher) {
+  var mine    = USER_ID && String(post.author) === String(USER_ID);
+  var isWS    = cssClass === 'workspace';
+  var postCls = 'post' + (mine ? ' mine' : '') + (isWS ? ' workspace-post' : '');
+
+  var wsBadge = isWS
+    ? '<span class="workspace-badge">Workspace</span>'
+    : '';
+
+  // Aktionslinks
+  var actions = '';
+  if (canPost && !isWS) {
+    actions += '<button class="btn btn-ghost btn-xs act-reply" data-pid="'+esc(post.postid)+'">↩ Bezug nehmen</button>';
+  }
+  var canEdit = post.publisherEditable || post.contributorEditable;
+  if (canPost && canEdit) {
+    actions += '<button class="btn btn-ghost btn-xs act-edit" data-pid="'+esc(post.postid)+'">✎ Change</button>';
+  }
+  if (isPublisher) {
+    actions += '<button class="btn btn-danger btn-xs act-delpost" data-pid="'+esc(post.postid)+'" title="Publishers only">✕</button>';
+  }
+
+  var html = '<div class="'+postCls+'" id="post-'+esc(post.postid)+'" data-postid="'+esc(post.postid)+'">';
+  html += '<div class="post-hdr">';
+  html += '<div class="post-hdr-left">';
+  html += '<div class="post-author">'+esc(post.authorName||post.author||'?')+wsBadge+'</div>';
+  html += '<div class="post-time">'+esc(fmtTs(post.timestamp))+'</div>';
+  html += '</div>';
+  html += '<div class="post-hdr-right">'+actions+'</div>';
+  html += '</div>';
+
+  if (post.headline) {
+    html += '<div class="post-body"><div class="post-headline">'+esc(post.headline)+'</div>';
+    html += '<div class="md-out">'+mdHtml(post.text)+'</div></div>';
+  } else if (post.text) {
+    html += '<div class="post-body"><div class="md-out">'+mdHtml(post.text)+'</div></div>';
+  } else {
+    html += '<div class="post-body empty">(No content)</div>';
+  }
+
+  // Versionen-Toggle
+  if (versions && versions.length) {
+    html += '<div class="post-version-hint" id="vhint-'+esc(post.postid)+'">'+
+      '▶ '+versions.length+' older version'+(versions.length>1?'s':'')+' – show</div>';
+    var vHtml = '';
+    versions.slice().reverse().forEach(function(v) {
+      vHtml += buildVersionHtml(v);
+    });
+    html += '<div id="versions-'+esc(post.postid)+'" style="display:none">'+vHtml+'</div>';
+  }
+
+  html += '</div>';
+
+  // Inline-Editor-Anker (direkt nach dem Post)
+  html += '<div id="editor-anchor-'+esc(post.postid)+'"></div>';
+
+  return html;
+}
+
+function buildVersionHtml(post) {
+  var html = '<div class="post is-version" id="post-'+esc(post.postid)+'">';
+  html += '<div class="post-hdr">';
+  html += '<div class="post-hdr-left">';
+  html += '<div class="post-author" style="color:var(--text-3)">'+esc(post.authorName||post.author||'?')+'</div>';
+  html += '<div class="post-time">'+esc(fmtTs(post.timestamp))+' <em style="color:var(--text-3)">(older version)</em></div>';
+  html += '</div></div>';
+  if (post.text) {
+    html += '<div class="post-body"><div class="md-out">'+mdHtml(post.text)+'</div></div>';
+  }
+  html += '</div>';
+  return html;
+}
+
+function buildStrandHtml(group, canPost, isPublisher) {
+  // Zitat-Header: erster Satz / erste Zeile des Wurzel-Posts
+  var rootText = group.rootPost.text || group.rootPost.headline || '';
+  var snippet  = rootText.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 90);
+  if (snippet.length >= 90) snippet += '…';
+  var quoteLabel = esc(group.rootPost.authorName||'?') + ': „' + esc(snippet) + '"';
+
+  var html = '<div class="strand" data-color="'+group.color+'" data-rootid="'+esc(group.rootPost.postid)+'">';
+  html += '<div class="strand-quote" data-scrollto="'+esc(group.rootPost.postid)+'">';
+  html += '<span class="strand-quote-arrow">↩</span>';
+  html += '<span class="strand-quote-text">'+quoteLabel+'</span>';
+  html += '</div>';
+
+  group.posts.forEach(function(item) {
+    html += buildPostHtml(item.post, item.versions, 'strand', canPost, isPublisher);
+  });
+
+  html += '</div>';
+  return html;
+}
+
+function buildNewPostAreaHtml() {
+  return '<div id="new-post-area">' +
+    '<button class="btn btn-primary" id="btn-new-post">＋ New post</button>' +
+    '<div id="new-post-editor" style="display:none;margin-top:14px">' +
+    buildEditorFormHtml('', false, null) +
+    '</div>' +
+    '</div>';
+}
+
+function buildEditorFormHtml(refpostid, isEdit, origPost) {
+  var edId = 'tme-' + uid();
+  var refHint = '';
+  if (refpostid && refpostid !== '0' && !isEdit) {
+    refHint = '<div class="editor-ref-label">↩ Reply to post</div>';
+  }
+  if (isEdit) {
+    refHint = '<div class="editor-ref-label">✎ Edit post</div>';
+  }
+
+  var headlineVal = (isEdit && origPost) ? esc(origPost.headline || '') : '';
+  var isTopLevel  = !isEdit && (!refpostid || refpostid === '0');
+
+  var html = '<div class="editor-wrap" data-edid="'+edId+'" data-refid="'+esc(refpostid||'0')+'" data-isedit="'+(isEdit?'1':'0')+'">';
+  html += '<div class="editor-hdr">';
+  html += refHint;
+  html += '</div>';
+  html += '<div class="editor-body">';
+  html += '<div class="field"><label>Heading (optional)</label>';
+  html += '<input type="text" class="ed-headline" value="'+headlineVal+'" placeholder="Heading…"></div>';
+  html += '<textarea id="'+edId+'" class="ed-text" style="width:100%">'+(isEdit && origPost ? esc(origPost.text||'') : '')+'</textarea>';
+  html += '</div>';
+  html += '<div class="editor-foot">';
+  if (isTopLevel) {
+    html += '<label style="margin-right:auto;display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer">' +
+            '<input type="checkbox" class="ed-editable-cb"> As workspace (can be edited later)</label>';
+  }
+  html += '<button class="btn btn-ghost btn-sm ed-cancel">Cancel</button>';
+  html += '<button class="btn btn-primary btn-sm ed-send">Send</button>';
+  html += '</div></div>';
+
+  return html;
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  EDITOR ÖFFNEN / SCHLIESSEN
+// ══════════════════════════════════════════════════════════════════
+
+var _tinyEditorId = null;
+
+function openEditor(refpostid, isEdit, origPost) {
+  closeEditor();
+  S.editorFor = { refid: refpostid, isEdit: isEdit, editPost: origPost };
+
+  if (!refpostid || refpostid === '0') {
+    // Neuer Beitrag: in #new-post-editor
+    var $area = $('#new-post-editor');
+    $area.html(buildEditorFormHtml('', false, null));
+    $area.show();
+    $('#btn-new-post').hide();
+  } else if (isEdit) {
+    // Ändern: Anker direkt nach dem zu ändernden Post
+    var $anchor = $('#editor-anchor-'+refpostid);
+    $anchor.html(buildEditorFormHtml(refpostid, true, origPost));
+    $anchor.show();
+  } else {
+    // Bezug nehmen: Anker direkt nach dem referenzierten Post
+    var $anchor2 = $('#editor-anchor-'+refpostid);
+    $anchor2.html(buildEditorFormHtml(refpostid, false, null));
+    $anchor2.show();
+  }
+
+  // TinyMCE erst beim Einblenden initialisieren
+  var $wrap  = refpostid && refpostid !== '0'
+    ? $('#editor-anchor-'+refpostid+' .editor-wrap')
+    : $('#new-post-editor .editor-wrap');
+  var edId   = $wrap.data('edid');
+  _tinyEditorId = edId;
+
+  setTimeout(function() {
+    tinymce.init(tinyConfig({ selector: '#'+edId })).then(function(eds) {
+      if (eds && eds[0] && isEdit && origPost && origPost.text) {
+        eds[0].setContent(origPost.text);
+      }
+      // Scroll zum Editor
+      var $el = $wrap.length ? $wrap : $('#new-post-editor');
+      if ($el.length) {
+        $('#content').animate({ scrollTop: $('#content').scrollTop() + $el.offset().top - 100 }, 280);
+      }
+    });
+  }, 80);
+}
+
+function closeEditor() {
+  if (_tinyEditorId) {
+    var ed = tinymce.get(_tinyEditorId);
+    if (ed) ed.remove();
+    _tinyEditorId = null;
+  }
+  $('#new-post-editor').hide().empty();
+  $('#btn-new-post').show();
+  $('[id^="editor-anchor-"]').hide().empty();
+  S.editorFor = null;
+}
+
+function sendPost(refpostid, isEdit, headline, text, editable) {
+  var t = S.thread;
+  if (!t) return;
+
+  // Beim Bearbeiten eines normalen Beitrags: In-place-Update mit Original-ID
+  var origPost = null;
+  if (isEdit && S.thread && S.thread.posts) {
+    S.thread.posts.forEach(function(p) { if (p.postid === refpostid) origPost = p; });
+  }
+  var isWorkspaceEdit = isEdit && origPost && (origPost.publisherEditable || origPost.contributorEditable);
+
+  // Workspace-Edits erhalten den editierbaren Status des Originals
+  if (isWorkspaceEdit) { editable = true; }
+
+  // Workspace-Edit: immer gegen den Wurzel-Post referenzieren (nicht gegen eine Version)
+  function findWorkspaceRoot(post) {
+    var seen = {}, p = post;
+    while (p && p.change && p.referencepostid && p.referencepostid !== '0') {
+      if (seen[p.postid]) break;
+      seen[p.postid] = true;
+      var parent = null;
+      (S.thread.posts || []).forEach(function(q) { if (q.postid === p.referencepostid) parent = q; });
+      if (!parent) break;
+      p = parent;
+    }
+    return p;
+  }
+
+  var postId, refId, changeFlag;
+  if (isEdit && !isWorkspaceEdit) {
+    postId     = refpostid;
+    refId      = (origPost && origPost.referencepostid) || '0';
+    changeFlag = false;
+  } else {
+    postId     = uid();
+    refId      = isWorkspaceEdit ? findWorkspaceRoot(origPost).postid : (refpostid || '0');
+    changeFlag = isWorkspaceEdit;
+  }
+
+  var body  = {
+    threadid:             t.id,
+    referencepostid:      refId,
+    headline:             headline,
+    text:                 text,
+    publisherEditable:    !!editable,
+    contributorEditable:  !!editable,
+    change:               changeFlag
+  };
+
+  var $btn = $('.ed-send');
+  $btn.prop('disabled', true).text('Sending…');
+
+  putPost(postId, body, function() {
+    toast('Post saved');
+    loadThread(t.id);
+  }, function() {
+    $btn.prop('disabled', false).text('Send');
+  });
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  THREAD META MODAL (Neu / Bearbeiten)
+// ══════════════════════════════════════════════════════════════════
+
+function openThreadModal(t) {
+  var isNew = !t;
+  if (isNew) t = { id: uid(), title: '', status: 'open', kind: '', priority: 'normal', deadline: '' };
+  $('#modal-title').text(isNew ? 'New discussion' : 'Edit discussion');
+
+  var html = [
+    '<div class="field"><label>Title</label>',
+      '<input type="text" id="mm-title" value="'+esc(t.title||'')+'" placeholder="Title of the discussion"></div>',
+    '<div class="row">',
+      '<div class="col field"><label>Status</label>',
+        '<select id="mm-status">',
+          '<option value="open"'    +(t.status==='open'     ?' selected':'')+'>Active</option>',
+          '<option value="finished"'+(t.status==='finished' ?' selected':'')+'>Finished</option>',
+          '<option value="closed"'  +(t.status==='closed'   ?' selected':'')+'>Closed</option>',
+        '</select></div>',
+      '<div class="col field"><label>Deadline</label>',
+        '<input type="date" id="mm-deadline" value="'+esc((t.deadline||'').slice(0,10))+'"></div>',
+    '</div>',
+    '<hr class="sec">',
+    '<div class="field"><label>Priority</label>',
+      '<select id="mm-priority">',
+        '<option value="low"'   +(t.priority==='low'    ?' selected':'')+'>Low</option>',
+        '<option value="normal"'+(t.priority==='normal' ?' selected':'')+'>Normal</option>',
+        '<option value="high"'  +(t.priority==='high'   ?' selected':'')+'>High</option>',
+      '</select></div>',
+    '<div class="field"><label>Art / Kategorie</label>',
+      '<input type="text" id="mm-kind" value="'+esc(t.kind||'')+'" placeholder="z.B. Planung, Fachlich, …"></div>',
+  ].join('');
+
+  if (isNew && IS_PUBLISHER) {
+    var audId = 'mm-aud-' + uid();
+    var conId = 'mm-con-' + uid();
+    var pubId = 'mm-pub-' + uid();
+    html += [
+      '<hr class="sec">',
+      '<div style="font-family:var(--code-font-family,monospace);font-size:10px;letter-spacing:.1em;',
+           'text-transform:uppercase;color:var(--text-3);margin-bottom:10px">Access rights</div>',
+      '<div class="row">',
+        '<div class="col field"><label>Readers</label>',
+          '<select id="'+audId+'">'+pgOpts(GROUP)+'</select></div>',
+        '<div class="col field"><label>Contributors</label>',
+          '<select id="'+conId+'">'+pgOpts(GROUP)+'</select></div>',
+        '<div class="col field"><label>Publisher</label>',
+          '<select id="'+pubId+'">'+pgOpts('')+'</select></div>',
+      '</div>'
+    ].join('');
+    setTimeout(function() {
+      initChosenSingle('#'+audId);
+      initChosenSingle('#'+conId);
+      initChosenSingle('#'+pubId);
+    }, 60);
+  }
+
+  $('#modal-body').html(html);
+  $('#overlay').addClass('open');
+
+  setTimeout(function() { $('#mm-title').focus(); }, 60);
+
+  $('#modal-ok').off('click').on('click', function() {
+    var title = $('#mm-title').val().trim();
+    if (!title) { toast('Please enter a title', 'error'); return; }
+    var body = {
+      id:       t.id,
+      title:    title,
+      status:   $('#mm-status').val()   || 'open',
+      deadline: $('#mm-deadline').val() || '',
+      priority: $('#mm-priority').val() || 'normal',
+      kind:     $('#mm-kind').val().trim()
+    };
+    if (isNew && IS_PUBLISHER) {
+      body.audience   = $('#'+audId).val() || '';
+      body.contribute = $('#'+conId).val() || '';
+      body.publisher  = $('#'+pubId).val() || '';
+    }
+    closeModal();
+    putThread(body, function() {
+      toast(isNew ? 'Discussion created' : 'Saved');
+      loadList();
+      loadThread(t.id);
+    });
+  });
+}
+
+function closeModal() {
+  $('#overlay').removeClass('open');
+  $('#modal-body').empty();
+  $('#modal-ok').css({'background':'','border-color':''}).html('Save');
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  ADMIN-PANEL (Inline)
+// ══════════════════════════════════════════════════════════════════
+
+function toggleAdminPanel() {
+  var t = S.thread;
+  if (!t) return;
+  var $existing = $('#admin-panel');
+  if ($existing.length) { $existing.remove(); return; }
+
+  var html = '<div class="admin-panel" id="admin-panel">' +
+    '<div class="admin-panel-title">⚙ Thread-Verwaltung</div>' +
+    '<div class="admin-row">' +
+      '<div class="field" style="flex:1"><label>Status</label>' +
+        '<select id="ap-status">' +
+          '<option value="open"'    +(t.status==='open'     ?' selected':'')+'>Active</option>'+
+          '<option value="finished"'+(t.status==='finished' ?' selected':'')+'>Finished</option>'+
+          '<option value="closed"'  +(t.status==='closed'   ?' selected':'')+'>Closed</option>'+
+        '</select></div>' +
+      '<div class="field" style="flex:1"><label>Deadline</label>' +
+        '<input type="date" id="ap-deadline" value="'+esc((t.deadline||'').slice(0,10))+'"></div>' +
+      '<div style="padding-top:20px">' +
+        '<button class="btn btn-primary btn-sm" id="ap-save">Save</button>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+
+  $('#content').prepend(html);
+
+  $('#ap-save').on('click', function() {
+    putThread({
+      id:       t.id,
+      title:    t.title,
+      status:   $('#ap-status').val(),
+      deadline: $('#ap-deadline').val()
+    }, function() {
+      toast('Saved');
+      loadThread(t.id);
+    });
+  });
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  EMPTY STATE
+// ══════════════════════════════════════════════════════════════════
+
+function showEmpty() {
+  S.thread = null;
+  $('#topbar-title').text('—');
+  $('#topbar-right').html('');
+  $('#content').html(
+    '<div class="empty-state">' +
+    '<span class="eicon">💬</span>' +
+    '<h2>No discussion selected</h2>' +
+    '<p>Select a discussion from the list or create a new one.</p>' +
+    '</div>'
+  );
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  EVENT HANDLERS
+// ══════════════════════════════════════════════════════════════════
+
+$(function() {
+
+  // ── Sidebar-Toggle (Mobile) ──
+  $('#topbar').prepend('<button id="sidebar-toggle" class="btn btn-ghost btn-sm" style="font-size:18px;padding:5px 10px">☰</button>');
+  $('#app').append('<div id="sidebar-backdrop"></div>');
+  $(document).on('click', '#sidebar-toggle', function() { $('#app').toggleClass('sidebar-open'); });
+  $(document).on('click', '#sidebar-backdrop', function() { $('#app').removeClass('sidebar-open'); });
+
+  // ── Sidebar ──
+  $(document).on('click', '.mnav', function() {
+    var id = $(this).data('id');
+    $('#app').removeClass('sidebar-open');
+    if (S.thread && S.thread.id === id) return;
+    closeEditor();
+    loadThread(id);
+  });
+
+  $(document).on('click', '#btn-new-thread', function() {
+    openThreadModal(null);
+  });
+
+  // ── Thread-Admin / Löschen ──
+  $(document).on('click', '#btn-admin', function() { toggleAdminPanel(); });
+
+  $(document).on('click', '#btn-del-thread', function() {
+    var t = S.thread;
+    if (!t || !confirm('Really delete the discussion "' + (t.title||'?') + '"?')) return;
+    deleteThread(t.id, function() {
+      showEmpty();
+      toast('Discussion deleted');
+      loadList();
+    });
+  });
+
+  // ── Modal schließen ──
+  $(document).on('click', '#modal-cancel, #modal-x', closeModal);
+  $(document).on('click', '#overlay', function(e) {
+    if ($(e.target).is('#overlay')) closeModal();
+  });
+
+  // ── Neuer Beitrag ──
+  $(document).on('click', '#btn-new-post', function() {
+    openEditor('', false, null);
+  });
+
+  // ── Bezug nehmen ──
+  $(document).on('click', '.act-reply', function() {
+    var pid = $(this).closest('[data-postid]').data('postid');
+    openEditor(pid, false, null);
+  });
+
+  // ── Post ändern ──
+  $(document).on('click', '.act-edit', function() {
+    var pid  = $(this).closest('[data-postid]').data('postid');
+    var post = findPost(pid);
+    if (!post) return;
+    openEditor(pid, true, post);
+  });
+
+  // ── Post löschen ──
+  $(document).on('click', '.act-delpost', function() {
+    var pid = $(this).closest('[data-postid]').data('postid');
+    if (!confirm('Delete post?')) return;
+    deletePost(pid, function() {
+      toast('Post deleted');
+      loadThread(S.thread.id);
+    });
+  });
+
+  // ── Versionen ein-/ausblenden ──
+  $(document).on('click', '[id^="vhint-"]', function() {
+    var pid  = this.id.replace('vhint-', '');
+    var $vbox = $('#versions-'+pid);
+    var open = $vbox.is(':visible');
+    $vbox.toggle(!open);
+    $(this).html(open
+      ? '▶ Show older versions'
+      : '▼ Hide older versions');
+  });
+
+  // ── Strang-Zitat-Klick → zu Wurzel-Post scrollen ──
+  $(document).on('click', '.strand-quote', function() {
+    var rootId = $(this).data('scrollto');
+    var $el = $('#post-'+rootId);
+    if ($el.length) {
+      $('#content').animate({ scrollTop: $('#content').scrollTop() + $el.offset().top - 100 }, 280);
+      $el.css('outline', '2px solid var(--accent-l)');
+      setTimeout(function() { $el.css('outline', ''); }, 1400);
+    }
+  });
+
+  // ── Editor: Absenden ──
+  $(document).on('click', '.ed-send', function() {
+    var $wrap    = $(this).closest('.editor-wrap');
+    var edId     = $wrap.data('edid');
+    var refid    = $wrap.data('refid') || '0';
+    var isEdit   = $wrap.data('isedit') === 1 || $wrap.data('isedit') === '1';
+    var headline = $wrap.find('.ed-headline').val().trim();
+    var ed       = tinymce.get(edId);
+    var text     = ed ? ed.getContent() : $wrap.find('.ed-text').val();
+
+    if (!text || !text.trim()) { toast('Please enter a text', 'error'); return; }
+
+    var editable = $wrap.find('.ed-editable-cb').is(':checked');
+
+    sendPost(refid, isEdit, headline, text, editable);
+  });
+
+  // ── Editor: Abbrechen ──
+  $(document).on('click', '.ed-cancel', function() { closeEditor(); });
+
+  // ── Hilfsfunktion ──
+  function findPost(pid) {
+    var found = null;
+    ((S.thread && S.thread.posts) || []).forEach(function(p) {
+      if (p.postid === pid) found = p;
+    });
+    return found;
+  }
+
+  // ── Datei löschen ──
+  $(document).on('click', '.act-delfile', function() {
+    var tid   = $(this).data('tid');
+    var fname = $(this).data('fname');
+    if (!confirm('Really delete file "' + fname + '"?')) return;
+    deleteFile(tid, fname, function() {
+      toast('File deleted');
+      loadFiles(tid, function(files) {
+        renderFileList(tid, files, S.thread && S.thread.isPublisher);
+      });
+    });
+  });
+
+  // ── Init ──
+  if (THREAD_ID) { loadThread(THREAD_ID); }
+  if (WRITABLE) { $('#btn-new-thread').show(); }
+
+});
+</script>
+
+</body>
+</html>

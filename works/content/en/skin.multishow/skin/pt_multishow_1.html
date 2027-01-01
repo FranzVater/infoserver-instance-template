@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+
+<html lang="en">
+   <head>
+      <meta charset="UTF-8">
+      <title>#[DocTitle]#</title>
+
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/screen.css?v=20261025"      type="text/css" media="screen">
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/print.css?v=20261025"       type="text/css" media="print">
+      <link rel="icon" href="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/favicon.png" type="image/png" sizes="64x64">
+      <link rel="apple-touch-icon" href="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/apple-touch-icon.png">
+
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+
+#[GetProcessingInfo -format meta]#
+
+      <meta name="keywords"       content="#[Keywords]#">
+      <meta name="title"          content="#[DocTitle]#">
+      <meta name="description"    content="#[DocTitle]#">
+      <meta name="templatehints"  content="This template uses the ull screen to show multiple track of slide shows.">
+
+      <!-- jQuery start -->
+      <script src="/public/js/jquery/jquery.js"></script> 
+      <script src="/public/js/jquery/jquery-ui.js"></script> 
+
+      <link rel="stylesheet"    href="/public/js/jquery/css/jquery-ui.css"      type="text/css" media="screen">
+      <!-- jQuery end -->
+
+      <script src="/public/js/videt/send_windowsizes.js"></script> 
+      <script src="/public/js/videt/wiki_helpers.js"></script> 
+<!--      <script src="/public/js/videt/multishow_helpers.js"></script> -->
+      <script>SendWindowSizes();</script>
+      #[StyleControl]#
+   </head>
+
+   <body>
+      <div class="container">
+         <div class="content">
+            #[Content]#
+         </div>
+      </div>
+   </body>
+</html>
+

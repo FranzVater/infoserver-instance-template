@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+
+<html lang="en">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>#[DocTitle]#</title>
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/screen.css?v=20261025"      type="text/css" media="screen">
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/minutes.css"      type="text/css" >
+    
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/print.css?v=20261025"       type="text/css" media="print">
+      <link rel="icon" href="../../wikipage/#[ThisTemplate]#/skin/favicon.png" type="image/png" sizes="64x64">
+      <link rel="apple-touch-icon" href="../../wikipage/#[ThisTemplate]#/skin/apple-touch-icon.png">
+
+   #[GetProcessingInfo -format meta]#
+      <meta name="keywords"       content="#[Keywords]#">
+      <meta name="title"          content="#[DocTitle]#">
+      <meta name="description"    content="#[DocTitle]#">
+      <meta name="templatehints"  content="">
+
+      <!-- jQuery start -->
+      <script src="/public/js/jquery/jquery.js"></script> 
+      <script src="/public/js/jquery/jquery-ui.js"></script> 
+      <script>$(function(){ $(".datepicker").datepicker({dateFormat:'yy-mm-dd', firstDay:1, changeMonth:true, changeYear:true, yearRange:'c-100:c+10'}); });</script>
+      <link rel="stylesheet"    href="/public/js/jquery/css/jquery-ui.css"      type="text/css" media="screen">
+
+      <!-- chosen select box -->
+      <link href="/public/js/chosen/chosen.css" rel="stylesheet">
+      <script src="/public/js/chosen/chosen.jquery.min.js"></script>
+      <!-- jQuery end -->
+
+      <script src="/public/js/videt/wiki_helpers.js"></script>
+      <script src="/public/js/videt/todo_overlay.js"></script>
+      <script src="/public/js/videt/marked.min.js"></script>
+      <script src="/public/js/tinymce/tinymce.min.js"></script>
+
+      #[StyleControl]#
+   </head>
+
+
+<body>
+      <header>
+         <img class="logo" src="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/logo.png" alt="logo">
+         <span class="site-title">__PORTAL_TITLE__</span>
+      
+         <form class="search-form" action="#[URLBase]#/works/#[Lang]#/wikipage/portal.suche/_wiki.html" method="get">
+            <label for="searchfor">Search:</label>
+            <input type="text" id="searchfor" name="q">
+         </form>
+
+      #[UserWidget]#
+      </header>
+
+      <main>
+         <aside class="leftnavi">
+            #[NavigationDynamic]#
+            #[NavigationLeft]#
+         </aside>
+
+         <section class="content">
+            #[SessionMessage]#
+            #[Content]#
+         </section>
+
+         <aside class="side">
+            #[Sidenotes]#
+            #[SidekicksShow -select wiki]#
+         </aside>
+      </main>
+
+      <footer class="footer">
+         <div class="footer-left">
+            <span class="footer-text">#[ThisDocName]#</span>
+            #[PageInfoButton]#
+            #[PDFButton]#
+            
+            <!-- page menu -->
+            #[PageFunctions]#
+         </div>
+         <div class="footer-center">
+            <a href="#[URLBase]#/public/#[Lang]#/pages/site/impressum.html">Legal notice</a>
+            <a href="#[URLBase]#/public/#[Lang]#/pages/site/haftungsausschluss.html">Disclaimer</a>
+            <a href="#[URLBase]#/public/#[Lang]#/pages/site/datenschutz.html">Privacy</a>
+         </div>
+         <div class="footer-right">
+            <span>#[Copyright]#</span>
+         </div>
+      </footer>
+
+
+<script>
+// ══════════════════════════════════════════════════════════════════
+//  STAMMDATEN – vom Infoserver eingebettet
+//  Jeder Eintrag: {symbol: "<ID/Kürzel>", name: "<Anzeigename>"}
+// ══════════════════════════════════════════════════════════════════
+
+#[MinutesSelectLists]#
+
+// ══════════════════════════════════════════════════════════════════
+//  CONFIG & HELPERS TESTTEST
+// ══════════════════════════════════════════════════════════════════
+
+var API = '/ajax/v1.0';
+
+function uid() {
+  // UUID (wie is_docs.uuid); crypto statt Math.random
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  var b = crypto.getRandomValues(new Uint8Array(16));
+  b[6] = (b[6] & 0x0f) | 0x40; b[8] = (b[8] & 0x3f) | 0x80;
+  var h = Array.from(b).map(function(x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+  return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20);
+}
+
+function today() { return new Date().toISOString().slice(0, 10); }
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Rendert Text als HTML: HTML-Inhalt (TinyMCE) direkt, Markdown (Legacy) via marked.
+function mdHtml(text) {
+  if (!text || !text.trim()) return '';
+  if (/^\s*</.test(text)) return text;           // HTML (TinyMCE): direkt ausgeben
+}
+
+// ── TinyMCE-Konfiguration ───────────────────────────────────────────
+var TINYMCE_BASE = '/public/js/tinymce';
+
+function tinyConfig(extra) {
+  return $.extend({
+    base_url:     TINYMCE_BASE,
+    suffix:       '.min',
+    license_key:  'gpl',
+    promotion:    false,
+    menubar:      false,
+    // Der Resize-Griff hängt bei TinyMCE an der Statusleiste — bei
+    // statusbar:false verschwindet er ebenfalls. Statusleiste daher an
+    // lassen, aber elementpath ausblenden, damit nur der Griff übrig bleibt.
+    statusbar:    true,
+    elementpath:  false,
+    resize:       true,
+    plugins:      'lists link table',
+    toolbar:      'bold italic underline | bullist numlist | blocks styles | link | table | removeformat',
+    block_formats:'Paragraph=p; Heading 1=h1; Heading 2=h2; Heading 3=h3; Preformatted=pre',
+    style_formats: [
+      { title: 'Character formats', items: [
+        { title: 'Code',         inline: 'code' },
+        { title: 'Keyboard shortcut', inline: 'kbd' },
+        { title: 'Highlighted',     inline: 'mark' },
+        { title: 'Superscript', inline: 'sup' },
+        { title: 'Subscript', inline: 'sub' },
+        { title: 'Note',      inline: 'span', classes: 'hinweis' },
+        { title: 'Important',      inline: 'span', classes: 'wichtig' },
+        { title: 'OK',           inline: 'span', classes: 'ok' }
+      ]}
+    ],
+    height:       220,
+    skin:         'oxide',
+    content_css:  ['/public/js/tinymce/skins/content/default/content.min.css',
+                   '#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/minutes.css',
+                   '#[URLBase]#/works/#[Lang]#/wikipage/skin.site/fonts/font-sourcesanspro.css'],
+    // ── EDITOR-STYLES (Bearbeitungsmodus) ────────────────────────────────
+    // CSS-Variablen stehen im TinyMCE-iframe nicht zur Verfügung, daher
+    // werden Schrift und Abstände hier explizit gesetzt.
+    // Diese Werte bestimmen das Aussehen während der Eingabe.
+    // Zum Abgleich: .cpreview in minutes.css steuert die Ansicht.
+    content_style: [
+      'body { font-family: "Source Sans Pro", Helvetica, Arial, sans-serif;',
+      '       font-size:0.875rem; line-height: 1.80; color: #444;',
+      '       margin: 8px 14px; }',
+      'p { margin: 0 0 0.6em; }',
+      'h1, h2, h3 { font-family: "Source Sans Pro", Helvetica, Arial, sans-serif; }',
+      'h1 { font-size: 1.35em; font-weight: 600; margin: 0.8em 0 0.4em; }',
+      'h2 { font-size: 1.20em; font-weight: 600; margin: 0.7em 0 0.35em; }',
+      'h3 { font-size: 1.05em; font-weight: 600; margin: 0.6em 0 0.3em; }',
+      'ul, ol { margin: 0 0 0.6em; padding-left: 1.6em; }',
+      'li { margin-bottom: 0.25em; }'
+    ].join(' '),
+    // ── EINFÜGEN AUS WORD / EXTERNE QUELLEN ──────────────────────────────
+    // Alle Inline-Styles werden entfernt; nur strukturelle Auszeichnung
+    // (Fett, Kursiv, Unterstrichen) wird wiederhergestellt.
+    // <font>-Attribute (size, face) werden ebenfalls bereinigt.
+    paste_postprocess: function(editor, args) {
+      args.node.querySelectorAll('[style]').forEach(function(el) {
+        var fw = el.style.fontWeight;
+        var fs = el.style.fontStyle;
+        var td = el.style.textDecoration;
+        el.removeAttribute('style');
+        if (fw && fw !== 'normal' && fw !== '400') el.style.fontWeight     = fw;
+        if (fs && fs !== 'normal')                  el.style.fontStyle      = fs;
+        if (td && td !== 'none')                    el.style.textDecoration = td;
+      });
+      args.node.querySelectorAll('[class]').forEach(function(el) {
+        el.removeAttribute('class');
+      });
+      args.node.querySelectorAll('font').forEach(function(el) {
+        el.removeAttribute('size');
+        el.removeAttribute('face');
+        el.removeAttribute('color');
+      });
+    },
+    // Sicherstellt dass font-size/font-family auch in gespeichertem Inhalt
+    // nicht als Inline-Style vorkommen können (gilt für alle Eingaben).
+    valid_styles: {
+      '*': 'font-weight,font-style,text-decoration,text-align,color,background-color'
+    }
+    // ─────────────────────────────────────────────────────────────────────
+  }, extra || {});
+}
+
+function toast(msg, type) {
+  var t = $('<div class="toast ' + (type||'') + '">').text(msg);
+  $('#toasts').append(t);
+  setTimeout(function() { t.fadeOut(300, function() { t.remove(); }); }, 2800);
+}
+
+function splitComma(str) {
+  if (!str || !str.trim()) return [];
+  return str.split(',').map(function(s){ return s.trim(); }).filter(Boolean);
+}
+
+// Datetime-local value → lesbarer String
+function fmtDatetime(dt) {
+  if (!dt) return '—';
+  var tIdx = dt.indexOf('T');
+  if (tIdx === -1) return dt;           // nur Datum
+  var date = dt.slice(0, tIdx);
+  var time = dt.slice(tIdx + 1, tIdx + 6); // HH:MM
+  return (time === '00:00' || !time) ? date : date + ' ' + time;
+}
+
+// ── Chosen-Hilfsfunktionen ──────────────────────────────────────
+
+// Baut <select multiple> für chosen mit freier Eingabe (Tags-Modus)
+// listKey: Schlüssel in LISTS; selectedValues: aktuell gewählte Symbole
+function chosenMultiSelect(id, listKey, selectedValues, placeholder) {
+  var opts = '';
+  var all  = LISTS[listKey] || [];
+  // Unbekannte Symbole voranstellen (symbol === name als Fallback)
+  var knownSymbols = all.map(function(e){ return e.symbol; });
+  var extra = (selectedValues||[]).filter(function(v){ return v && knownSymbols.indexOf(v)===-1; });
+  var all2 = extra.map(function(v){ return {symbol:v, name:v}; }).concat(all);
+  all2.forEach(function(e) {
+    var sel = (selectedValues||[]).indexOf(e.symbol) !== -1 ? ' selected' : '';
+    opts += '<option value="' + esc(e.symbol) + '"' + sel + '>' + esc(e.name) + '</option>';
+  });
+  return '<select id="' + id + '" multiple data-placeholder="' + esc(placeholder||'Select…') + '">' + opts + '</select>';
+}
+
+// Baut <select> (single) für chosen – Relationstyp
+function chosenSingleSelect(cls, listKey, selectedValue) {
+  var opts = '<option value=""></option>';
+  var all  = (LISTS[listKey] || []).slice();
+  if (selectedValue && !all.some(function(e){ return e.symbol===selectedValue; }))
+    all.unshift({symbol:selectedValue, name:selectedValue});
+  all.forEach(function(e) {
+    var sel = e.symbol === selectedValue ? ' selected' : '';
+    opts += '<option value="' + esc(e.symbol) + '"' + sel + '>' + esc(e.name) + '</option>';
+  });
+  return '<select class="' + cls + '">' + opts + '</select>';
+}
+
+// Gibt den Anzeigenamen für ein Symbol zurück (Fallback: Symbol selbst)
+function listName(listKey, symbol) {
+  var e = (LISTS[listKey]||[]).find(function(x){ return x.symbol===symbol; });
+  return e ? e.name : symbol;
+}
+
+// Chosen auf einem Selector aktivieren (mit freier Eingabe)
+function initChosen(selector, opts) {
+  $(selector).chosen($.extend({
+    allow_single_deselect: true,
+    no_results_text: 'Not found – press Enter to add:',
+    width: '100%'
+  }, opts || {}));
+
+  // Freie Eingabe: Enter fügt neuen Eintrag hinzu
+  $(document).on('keydown', selector + '_chosen .chosen-search input', function(e) {
+    if (e.key !== 'Enter') return;
+    var val = $(this).val().trim();
+    if (!val) return;
+    var $sel = $(selector);
+    if (!$sel.find('option[value="' + val + '"]').length) {
+      $sel.append('<option value="' + esc(val) + '" selected>' + esc(val) + '</option>');
+    } else {
+      $sel.find('option[value="' + val + '"]').prop('selected', true);
+    }
+    $sel.trigger('chosen:updated');
+    $(this).val('');
+    e.preventDefault();
+  });
+}
+
+// Single-chosen mit freier Eingabe (für Relationstypen in rrow)
+function initChosenSingle(selector) {
+  $(selector).chosen({
+    allow_single_deselect: false,
+    no_results_text: 'Not found – press Enter to add:',
+    width: '100%'
+  });
+  $(document).on('keydown', selector + '_chosen .chosen-search input', function(e) {
+    if (e.key !== 'Enter') return;
+    var val = $(this).val().trim();
+    if (!val) return;
+    var $sel = $(selector);
+    if (!$sel.find('option[value="' + val + '"]').length) {
+      $sel.append('<option value="' + esc(val) + '" selected>' + esc(val) + '</option>');
+    } else {
+      $sel.find('option[value="' + val + '"]').prop('selected', true);
+    }
+    $sel.trigger('chosen:updated');
+    $(this).val('');
+    e.preventDefault();
+  });
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════════════════════════════
+
+var S = {
+  list:        [],
+  listHasMore: false,
+  listLoaded:  false,
+  current:     null,
+  dirty:       false,
+  saving:      false
+};
+
+function newMinutes() {
+  var id = uid();
+  return { id: id, title: '', date: today(), participants: [], intro: '',
+           kind: KIND || 'sitzung',
+           audience: GROUP || '', contribute: GROUP || '', publisher: GROUP || '',
+           uuid: id,
+           chunks: [], footerTitle: 'Summary', footerText: '' };
+}
+
+function newChunk() {
+  return { id: uid(), title: '', text: '', tags: [], searchterms: [],
+    persons: [], groups: [], orgs: [], topics: [], todos: [], appointments: [] };
+}
+
+function markDirty() { if (S.current && S.current.locked) return; S.dirty = true; renderSaveInd(); }
+
+function renderSaveInd() {
+  var el = $('#save-ind');
+  if (!S.current) { el.hide(); return; }
+  el.show();
+  if (S.saving)      el.attr('class','save-ind saving').text('Saving…');
+  else if (S.dirty)  el.attr('class','save-ind dirty').text('● Ungespeichert');
+  else               el.attr('class','save-ind saved').text('✓ Gespeichert');
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  API
+// ══════════════════════════════════════════════════════════════════
+
+function apiGet(stub, doc, item) {
+  return $.ajax({ url: API+'/'+stub+'/'+doc+(item?'/'+item:''), method: 'GET' });
+}
+// Antworten mit Result ERROR (HTTP 200) als Fehler behandeln; sonst gälte z.B. ein
+// abgelehntes Speichern als erfolgreich. xhr.result enthält die Antwort (Conflict usw.).
+function apiResult(req) {
+  return req.then(function(res) {
+    if (res && res.Result === 'ERROR')
+      return $.Deferred().reject({ responseText: JSON.stringify(res), status: 200, result: res });
+    return res;
+  });
+}
+// Speichern abgelehnt, weil jemand anderes inzwischen gespeichert hat (version, lib/ajax/*.js)
+function handleConflict(xhr, reload) {
+  if (!(xhr && xhr.result && xhr.result.Conflict)) return false;
+  if (confirm(xhr.result.Message + '\n\nReload? Your unsaved changes will be lost.\n'
+            + '(Cancel: stay on the page, e.g. to copy your changes)')) reload();
+  return true;
+}
+function apiPut(stub, doc, item, data) {
+  return apiResult($.ajax({ url: API+'/'+stub+'/'+doc+'/'+item, method: 'PUT',
+    contentType: 'application/json', data: JSON.stringify(data) }));
+}
+function apiDelete(stub, doc, item) {
+  return apiResult($.ajax({ url: API+'/'+stub+'/'+doc+'/'+item, method: 'DELETE' }));
+}
+function apiPost(stub, doc, item, queryParams) {
+  var url = API+'/'+stub+'/'+doc+(item?'/'+item:'');
+  if (queryParams) url += '?'+$.param(queryParams);
+  return apiResult($.ajax({ url: url, method: 'POST', contentType: 'application/json', data: '{}' }));
+}
+
+function save() {
+  if (!S.current || S.current.locked) return;
+  if (S.saving) return;   // läuft schon; ein zweiter Request hätte die alte version und gälte als Konflikt
+  var wasNew = !S.list.some(function(e) { return e.id === S.current.id; });
+  S.saving = true; renderSaveInd();
+  return apiPut('minutes', DOC, S.current.id, S.current)
+    .done(function(res) {
+      S.saving = false; S.dirty = false; renderSaveInd();
+      if (res && res.version) S.current.version = res.version;
+      updateListEntry(S.current);
+      if (wasNew) {
+        // Nach Neuanlage: Sidebar aus API neu laden und URL mit ?id= aktualisieren
+        loadList();
+        var params = new URLSearchParams(window.location.search);
+        if (!params.get('id')) {
+          params.set('id', S.current.id);
+          history.replaceState(null, '', location.pathname + '?' + params.toString());
+        }
+      } else {
+        renderSidebar();
+      }
+    })
+    .fail(function(xhr) {
+      S.saving = false; renderSaveInd();
+      var cur = S.current;
+      if (handleConflict(xhr, function() { loadById(cur.id); })) return;
+      var msg = 'Saving failed';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      if (!msg || msg === 'Saving failed') msg += ' (HTTP ' + xhr.status + ')';
+      toast(msg, 'error');
+    });
+}
+
+function loadList(append) {
+  var offset = append ? S.list.length : 0;
+  var params = { limit: PAGE_SIZE, offset: offset };
+  if (KIND && KIND !== '*') params.kind  = KIND;
+  if (GROUP)               params.group = GROUP;
+  return $.ajax({ url: API+'/minutes/'+DOC, method: 'GET', data: params })
+    .done(function(res) {
+      if (res && res.Records) {
+        if (append) {
+          S.list = S.list.concat(res.Records);
+        } else {
+          S.list = res.Records;
+        }
+        S.listHasMore = (res.Records.length === PAGE_SIZE);
+        S.listLoaded = true;
+        renderSidebar();
+      }
+    });
+}
+
+function loadById(id) {
+  return apiGet('minutes',DOC,id).done(function(res) {
+    if (res && res.Records && res.Records.length) {
+      S.current = res.Records[0];
+      S.dirty = false;
+      renderView();
+    }
+  });
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  SIDEBAR
+// ══════════════════════════════════════════════════════════════════
+
+var PAGE_SIZE = 50;
+
+function renderSidebar() {
+  var cur = S.current && S.current.id;
+  if (!S.listLoaded) {
+    $('.mnav').removeClass('active');
+    if (cur) $('[data-id="'+cur+'"]').addClass('active');
+    return;
+  }
+  var html = '';
+  if (!S.list.length) {
+    html = '<div style="padding:10px 12px;font-family:var(--code-font-family);font-size:0.625rem;color:rgba(255,255,255,.28)">No entries yet</div>';
+  } else {
+    // Server delivers DESC order — preserve it, no client re-sort
+    S.list.forEach(function(m) {
+      var act = S.current && S.current.id===m.id ? ' active' : '';
+      html += '<div class="mnav'+act+'" data-id="'+esc(m.id)+'">' +
+        '<span class="ntitle">'+esc(m.title||'(Untitled)')+'</span>' +
+        '<span class="nmeta">'+esc(m.date||'')+' · '+(m.chunkCount||0)+' Punkte</span>' +
+      '</div>';
+    });
+    if (S.listHasMore) {
+      html += '<div id="btn-load-more" style="padding:8px 12px;text-align:center;cursor:pointer;' +
+        'font-size:0.6875rem;color:rgba(255,255,255,.4);font-family:var(--code-font-family)">Load more…</div>';
+    }
+  }
+  $('#mnav-items').html(html);
+}
+
+function updateListEntry(m) {
+  var entry = { id:m.id, title:m.title, date:m.date, chunkCount:(m.chunks||[]).length };
+  var found = false;
+  for (var i=0; i<S.list.length; i++) { if (S.list[i].id===m.id) { S.list[i]=entry; found=true; break; } }
+  if (!found) S.list.push(entry);
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  MAIN VIEW
+// ══════════════════════════════════════════════════════════════════
+
+function renderView() {
+  if (!S.current) return;
+  var m = S.current;
+  var chunks = m.chunks || [];
+
+  var locked = !!(m.locked);
+
+  $('#topbar-title').html(
+    '<span style="font-style:italic;color:var(--text-3);font-size:0.75rem;font-family:var(--code-font-family)">Minutes /</span> ' +
+    esc(m.title||'(Untitled)')
+  );
+
+  var tbRight = '<span id="save-ind" class="save-ind" style="display:none"></span>';
+  if (locked) {
+    tbRight += '<span style="font-family:var(--code-font-family);font-size:0.625rem;letter-spacing:.08em;' +
+               'text-transform:uppercase;color:var(--text-3);padding:0 6px">🔒 Festgeschrieben</span>';
+  } else {
+    tbRight += '<button class="btn btn-outline btn-sm" id="btn-edit-meta">✎ Minutes</button>';
+    tbRight += '<button class="btn btn-outline btn-sm" id="btn-lock" title="Finalize minutes">🔒 Finalize</button>';
+  }
+  tbRight += '<button class="btn btn-outline btn-sm" id="btn-clone" title="Clone as copy">⎘ Copy</button>';
+  tbRight += '<button class="btn btn-ghost btn-sm" id="btn-print" title="Open print view">🖨</button>';
+  if (!locked) {
+    tbRight += '<button class="btn btn-danger btn-sm" id="btn-delete-minutes" title="Delete minutes">✕ Delete</button>';
+    tbRight += '<button class="btn btn-primary btn-sm" id="btn-save">Save</button>';
+  }
+  $('#topbar-right').html(tbRight);
+  renderSaveInd();
+
+  var html = '';
+
+  // ── Header ──
+  var ptags = (m.participants||[]).map(function(p){ return '<span class="pill pill-person">'+esc(listName('persons',p))+'</span>'; }).join(' ');
+
+  html += '<div class="mhdr">';
+  html += '<div class="mhdr-top">';
+  html += '<div class="mhdr-title">'+esc(m.title||'(Untitled)')+'</div>';
+  html += '<div class="mhdr-date">'+esc(m.date||'')+(m.participants&&m.participants.length?' · '+m.participants.length+' participants':'')+'</div>';
+  html += '</div>';
+
+  if (ptags) {
+    html += '<div class="mhdr-section"><div style="display:flex;flex-wrap:wrap;gap:5px;align-items:center">' +
+      '<span style="font-family:var(--code-font-family);font-size:0.625rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.08em;margin-right:4px">Participants</span>' +
+      ptags+'</div></div>';
+  }
+
+  if (m.intro && m.intro.trim()) {
+    html += '<div class="mhdr-section"><div class="md-out">'+mdHtml(m.intro)+'</div></div>';
+  }
+
+  // ── Inhaltsverzeichnis der Chunks ──
+  if (chunks.length) {
+    html += '<div class="mhdr-section">';
+    html += '<div style="font-family:var(--code-font-family);font-size:0.625rem;color:var(--text-3);text-transform:uppercase;letter-spacing:.09em;margin-bottom:8px">Contents</div>';
+    html += '<ol class="chunk-toc" id="chunk-toc-list">';
+    chunks.forEach(function(c, i) {
+      html += '<li class="toc-scroll" data-cid="'+esc(c.id)+'">' +
+        '<span class="toc-num">'+(i+1)+'.</span>' +
+        '<span class="toc-title">'+(c.title ? esc(c.title) : '<em style="color:var(--text-3)">No title</em>')+'</span>' +
+        '<span class="toc-arrow">↓</span></li>';
+    });
+    html += '</ol></div>';
+  }
+
+  html += '</div>'; // end .mhdr
+
+  // ── Chunks ──
+  chunks.forEach(function(c, i) { html += buildChunkCard(c, i, chunks.length, locked); });
+
+  // ── Add-Chunk (nur wenn nicht gesperrt) ──
+  if (!locked) html += '<button class="add-chunk-zone" id="btn-add-chunk">＋ Add new item</button>';
+
+  // ── Footer ──
+  if (m.footerTitle || m.footerText) {
+    html += '<div class="sum-section">';
+    html += '<div class="sum-head"><span class="sum-title">'+esc(m.footerTitle||'Summary')+'</span></div>';
+    if (m.footerText && m.footerText.trim()) {
+      html += '<div class="sum-body"><div class="md-out">'+mdHtml(m.footerText)+'</div></div>';
+    }
+    html += '</div>';
+  }
+
+  // ── Termine-Zusammenfassung ──
+  html += '<div class="sum-section">' +
+    '<div class="sum-head"><span class="sum-title">Appointments</span><span class="sum-count" id="sum-appts-count"></span></div>' +
+    '<div class="sum-body" id="sum-appts-body"></div></div>';
+
+  // ── ToDo-Zusammenfassung ──
+  html += '<div class="sum-section" style="margin-bottom:8px">' +
+    '<div class="sum-head"><span class="sum-title">ToDos</span><span class="sum-count" id="sum-todos-count"></span></div>' +
+    '<div class="sum-body" id="sum-todos-body"></div></div>';
+
+  $('#content').html(html);
+  refreshSummaries();
+
+  // Datei-Panels je Tagesordnungspunkt befüllen (nach DOM-Insert)
+  chunks.forEach(function(c) { renderFilesPanel(m.id, c.id); });
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  ZUSAMMENFASSUNGEN AKTUALISIEREN
+// ══════════════════════════════════════════════════════════════════
+
+function refreshSummaries() {
+  var chunks = S.current && S.current.chunks || [];
+  var locked = !!(S.current && S.current.locked);
+
+  // ── Termine ──
+  var allAppts = [];
+  chunks.forEach(function(c) {
+    (c.appointments||[]).forEach(function(a) { allAppts.push($.extend({},a,{_chunk:c.title})); });
+  });
+  allAppts.sort(function(a,b){ return (a.datetime||'').localeCompare(b.datetime||''); });
+
+  var ah = '';
+  if (allAppts.length) {
+    ah += '<table class="sum-tbl"><thead><tr><th>Type</th><th>Title</th><th>Date/time</th><th>Item</th></tr></thead><tbody>';
+    allAppts.forEach(function(a) {
+      var apptLabel = (LISTS.apptTypes.find(function(t){return t.symbol===a.relation;})||{name:a.relation||''}).name;
+      ah += '<tr><td><span class="pill pill-tag">'+esc(apptLabel)+'</span></td>' +
+        '<td>'+esc(a.title||'')+'</td>' +
+        '<td class="text-mono text-sm">'+esc(fmtDatetime(a.datetime))+'</td>' +
+        '<td class="text-muted text-sm">'+esc(a._chunk||'')+'</td></tr>';
+    });
+    ah += '</tbody></table>';
+  } else {
+    ah = '<div class="sum-empty">No appointments entered.</div>';
+  }
+  $('#sum-appts-count').text(allAppts.length || '');
+  $('#sum-appts-body').html(ah);
+
+  // ── ToDos ──
+  var allTodos = [];
+  chunks.forEach(function(c) {
+    (c.todos||[]).forEach(function(t) { allTodos.push($.extend({},t,{_chunk:c.title})); });
+  });
+  allTodos.sort(function(a,b){ return (a.due||'9999').localeCompare(b.due||'9999'); });
+
+  var th = '';
+  if (allTodos.length) {
+    th += '<table class="sum-tbl"><thead><tr><th>Task</th><th>Responsible</th><th>Due</th><th>Status</th><th>Item</th><th></th></tr></thead><tbody>';
+    allTodos.forEach(function(t) {
+      var late      = t.due && t.due < today();
+      var stateName = listName('todoStates',    String(t.state||''));
+      var prioName  = listName('todoPriorities', String(t.priority||''));
+      var taskCell  = esc(t.task||'') + (prioName ? ' <span style="font-size:0.625rem;color:var(--gold)">'+esc(prioName)+'</span>' : '');
+      var viewLink  = (!locked && t.uuid)
+        ? '<a href="#[URLBase]#/works/#[Lang]#/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'&backto='+encodeURIComponent(window.location.href)+'" title="Full view">⊞</a>'
+        : '';
+      var personDisplay = t.person && !/^\d+$/.test(t.person)
+        ? t.person
+        : (listName('persons', String(t.personSymbol||t.person||'')) || t.person || '');
+      th += '<tr><td>'+taskCell+'</td>' +
+        '<td>'+esc(personDisplay)+'</td>' +
+        '<td class="text-mono text-sm'+(late?'" style="color:var(--danger)':'')+'">'+esc(t.due||'—')+'</td>' +
+        '<td class="text-sm">'+esc(stateName||'')+'</td>' +
+        '<td class="text-muted text-sm">'+esc(t._chunk||'')+'</td>' +
+        '<td>'+viewLink+'</td></tr>';
+    });
+    th += '</tbody></table>';
+  } else {
+    th = '<div class="sum-empty">No ToDos entered.</div>';
+  }
+  $('#sum-todos-count').text(allTodos.length || '');
+  $('#sum-todos-body').html(th);
+}
+
+function refreshTOC() {
+  var chunks = S.current && S.current.chunks || [];
+  var $toc = $('#chunk-toc-list');
+  if (!$toc.length) return;
+  var html = '';
+  chunks.forEach(function(c, i) {
+    html += '<li class="toc-scroll" data-cid="'+esc(c.id)+'">' +
+      '<span class="toc-num">'+(i+1)+'.</span>' +
+      '<span class="toc-title">'+(c.title ? esc(c.title) : '<em style="color:var(--text-3)">No title</em>')+'</span>' +
+      '<span class="toc-arrow">↓</span></li>';
+  });
+  $toc.html(html);
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  DATEI-ANHÄNGE PRO TAGESORDNUNGSPUNKT
+// ══════════════════════════════════════════════════════════════════
+
+function fmtSize(bytes) {
+  if (bytes == null) return '';
+  if (bytes < 1024)        return bytes + ' B';
+  if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+  return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function isImageFile(name) {
+  return /\.(jpe?g|png|gif|webp|svg)$/i.test(name || '');
+}
+
+// minutesId wird explizit mitgegeben (statt aus dem Punkt aufgelöst), damit
+// das Panel auch für einen frisch hinzugefügten, noch nicht gespeicherten
+// Tagesordnungspunkt funktioniert.
+function renderFilesPanel(minutesId, chunkId) {
+  var writable    = typeof WRITABLE !== 'undefined' && WRITABLE;
+  var locked      = !!(S.current && S.current.locked);
+  var canWrite    = writable && !locked;
+  var isComposing = !!tinymce.get('ce-text-' + chunkId);
+  var uidInp      = 'fup-' + chunkId;
+  var base        = API + '/minutes/files/' + encodeURIComponent(minutesId) + '/' + encodeURIComponent(chunkId);
+
+  $.ajax({ url: base }).done(function(res) {
+    var files = (res && res.Records) || [];
+    var html  = '<div class="files-head">';
+    html += '<span class="files-label">Files (' + files.length + ')</span>';
+    if (canWrite) {
+      html += '<label class="btn btn-ghost btn-xs files-upload-btn" for="' + uidInp + '">&#x2B06; Hochladen</label>';
+    }
+    html += '</div>';
+
+    if (files.length) {
+      html += '<div class="files-list">';
+      files.forEach(function(f) {
+        var url = API + '/minutes/dl/' + encodeURIComponent(minutesId) + '/' + encodeURIComponent(chunkId) + '/' + encodeURIComponent(f.name);
+        html += '<div class="file-row">';
+        html += '<a class="file-name" href="' + esc(url) + '" target="_blank">' + esc(f.name) + '</a>';
+        html += '<span class="file-size">' + esc(fmtSize(f.size)) + '</span>';
+        if (canWrite && isComposing && isImageFile(f.name)) {
+          html += '<button class="file-insert" data-url="' + esc(url) + '" data-name="' + esc(f.name) + '" title="Insert into text field">&#x1F5BC;</button>';
+        }
+        if (canWrite) html += '<button class="file-del" data-name="' + esc(f.name) + '" title="L&#xF6;schen">&#x2715;</button>';
+        html += '</div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<div class="files-empty">No files yet.</div>';
+    }
+
+    if (canWrite) {
+      html += '<input type="file" id="' + uidInp + '" style="display:none" multiple>';
+    }
+
+    var $sec = $('#files-section-' + chunkId);
+    if (!$sec.length) return;
+    $sec.html(html);
+
+    if (canWrite) {
+      $('#' + uidInp).on('change', function() {
+        var fileList = this.files;
+        if (!fileList.length) return;
+        var fd = new FormData();
+        for (var i = 0; i < fileList.length; i++) fd.append('file', fileList[i]);
+        var $inp = $(this);
+        $.ajax({
+          url: base,
+          method: 'POST', data: fd, processData: false, contentType: false
+        }).done(function() {
+          toast('File uploaded');
+          renderFilesPanel(minutesId, chunkId);
+        }).fail(function(xhr) {
+          var msg = 'Upload failed';
+          try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+          toast(msg, 'error');
+        }).always(function() { $inp.val(''); });
+      });
+
+      $sec.off('click', '.file-del').on('click', '.file-del', function() {
+        var name = $(this).data('name');
+        if (!name || !confirm('Really delete file "' + name + '"?')) return;
+        $.ajax({ url: base + '/' + encodeURIComponent(name), method: 'DELETE' })
+          .done(function() { toast('File deleted'); renderFilesPanel(minutesId, chunkId); })
+          .fail(function() { toast('Deleting failed', 'error'); });
+      });
+
+      if (isComposing) {
+        $sec.off('click', '.file-insert').on('click', '.file-insert', function() {
+          var url  = $(this).data('url');
+          var name = $(this).data('name');
+          var ed   = tinymce.get('ce-text-' + chunkId);
+          if (!ed) { toast('Editor not ready', 'error'); return; }
+          ed.insertContent('<img src="' + url + '" alt="' + esc(name) + '">');
+          ed.focus();
+        });
+      }
+    }
+  });
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  CHUNK CARD (View-Modus)
+// ══════════════════════════════════════════════════════════════════
+
+function buildChunkCard(c, idx, total, locked) {
+  var tagsHtml = (c.tags||[]).map(function(t){ return '<span class="pill pill-tag">'+esc(t)+'</span>'; }).join('');
+  var relHtml  = '';
+  [['persons','pill-person'],['groups','pill-group'],['orgs','pill-org'],['topics','pill-topic']]
+    .forEach(function(p) {
+      (c[p[0]]||[]).forEach(function(r) {
+        var displayName = r.symbol ? r.name : listName(p[0], r.name);
+        relHtml += '<span class="pill '+p[1]+'">'+esc(r.relation)+': '+esc(displayName)+'</span>';
+      });
+    });
+
+  var tc = (c.todos||[]).length, ac = (c.appointments||[]).length;
+
+  var html = '<div class="ccard" id="cc-'+esc(c.id)+'" data-cid="'+esc(c.id)+'">';
+  html += '<div class="ctoolbar">';
+  html += '<span class="cnum">'+(idx+1)+'</span>';
+  if (locked) {
+    html += '<span class="ctitle">'+(c.title?esc(c.title):'<em style="color:var(--text-3);font-style:italic">No title</em>')+'</span>';
+  } else {
+    html += '<span class="ctitle toggle-edit" data-id="'+esc(c.id)+'">'+(c.title?esc(c.title):'<em style="color:var(--text-3);font-style:italic">No title</em>')+'</span>';
+  }
+  if (tc) html += '<span class="pill pill-tag" style="font-size:0.625rem">'+tc+' ToDo'+(tc>1?'s':'')+'</span>';
+  if (ac) html += '<span class="pill pill-topic" style="font-size:0.625rem">'+ac+' appointment'+(ac>1?'s':'')+'</span>';
+  if (!locked) {
+    html += '<div class="cmove">';
+    html += '<button class="cmove-btn move-up" data-id="'+esc(c.id)+'"'+(idx===0?' disabled':'')+'>▲</button>';
+    html += '<button class="cmove-btn move-down" data-id="'+esc(c.id)+'"'+(idx===total-1?' disabled':'')+'>▼</button>';
+    html += '</div>';
+    html += '<button class="btn btn-ghost btn-xs toggle-edit" data-id="'+esc(c.id)+'">✎</button>';
+    html += '<button class="btn btn-danger btn-xs del-chunk" data-id="'+esc(c.id)+'">✕</button>';
+  }
+  html += '</div>';
+
+  html += '<div class="cbview" id="cbv-'+esc(c.id)+'">';
+  if (c.text && c.text.trim()) {
+    html += '<div class="cpreview md-out">'+mdHtml(c.text)+'</div>';
+  } else {
+    html += '<div class="cpreview empty">No text entered…</div>';
+  }
+  if (tagsHtml || relHtml) html += '<div class="cmeta">'+tagsHtml+relHtml+'</div>';
+  if (locked && (c.todos||[]).length) {
+    html += '<div class="frozen-todos"><strong style="font-size:0.75rem;color:var(--text-3)">ToDos</strong><table class="sum-tbl" style="margin-top:4px"><tbody>';
+    (c.todos||[]).forEach(function(t) {
+      var stateName = listName('todoStates', String(t.state||''));
+      var personDisplay = t.person && !/^\d+$/.test(t.person)
+        ? t.person : (listName('persons', String(t.personSymbol||t.person||'')) || t.person || '');
+      html += '<tr><td>'+esc(t.task||'')+'</td>' +
+        '<td class="text-muted text-sm">'+esc(personDisplay)+'</td>' +
+        '<td class="text-mono text-sm">'+esc(t.due||'—')+'</td>' +
+        '<td class="text-sm">'+esc(stateName||'')+'</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '</div>';
+
+  html += '<div class="cbedit" id="cbe-'+esc(c.id)+'"></div>';
+  html += '<div class="tl-files" id="files-section-'+esc(c.id)+'"></div>';
+  html += '</div>';
+  return html;
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  CHUNK EDITOR (Inline, mit Chosen)
+// ══════════════════════════════════════════════════════════════════
+
+function buildEditorHtml(c) {
+  var id = c.id;
+
+  // Relation-Zeilen für Personen/Gruppen/Orgs/Themen
+  function relRows(type, relListKey) {
+    return (c[type]||[]).map(function(r) { return relRowHtml(type, relListKey, r.symbol||r.name, r.relation); }).join('');
+  }
+
+  // Eindeutige IDs für Chosen-Selects
+  var pidTag  = 'ce-tags-'+id;
+  var pidTerm = 'ce-terms-'+id;
+  var pidPart = 'ce-parts-'+id;  // nur im modal genutzt, hier für Vollständigkeit
+
+  return [
+    '<div class="etabs">',
+      '<div class="etab active" data-etab="basis">Basics</div>',
+      '<div class="etab" data-etab="verweise">References</div>',
+      '<div class="etab" data-etab="todos">ToDos</div>',
+      '<div class="etab" data-etab="termine">Appointments</div>',
+    '</div>',
+
+    // ── Basis ──
+    '<div class="etpane" id="etp-basis-'+id+'">',
+      '<div class="field"><label>Title</label>',
+        '<input type="text" class="ce-title" value="'+esc(c.title||'')+'" placeholder="Title of the item"></div>',
+      '<div class="field"><label>Text</label>',
+        '<textarea class="ce-text" id="ce-text-'+id+'"></textarea></div>',
+      '<div class="row">',
+        '<div class="col field"><label>Tags</label>',
+          chosenMultiSelect(pidTag, 'topics', c.tags, 'Add tags…'),
+        '</div>',
+        '<div class="col field"><label>Search terms</label>',
+          chosenMultiSelect(pidTerm, 'topics', c.searchterms, 'Add terms…'),
+        '</div>',
+      '</div>',
+    '</div>',
+
+    // ── Verweise ──
+    '<div class="etpane" id="etp-verweise-'+id+'" style="display:none">',
+      '<div class="field"><label>People</label>',
+        '<div class="rlist" id="rl-persons-'+id+'">'+relRows('persons','personRels')+'</div>',
+        '<button class="add-rel" data-rt="persons" data-cid="'+id+'">＋ Person</button></div>',
+      '<div class="field"><label>Groups</label>',
+        '<div class="rlist" id="rl-groups-'+id+'">'+relRows('groups','groupRels')+'</div>',
+        '<button class="add-rel" data-rt="groups" data-cid="'+id+'">＋ Group</button></div>',
+      '<div class="field"><label>Organisations</label>',
+        '<div class="rlist" id="rl-orgs-'+id+'">'+relRows('orgs','orgRels')+'</div>',
+        '<button class="add-rel" data-rt="orgs" data-cid="'+id+'">＋ Organisation</button></div>',
+      '<div class="field"><label>Topics</label>',
+        '<div class="rlist" id="rl-topics-'+id+'">'+relRows('topics','topicRels')+'</div>',
+        '<button class="add-rel" data-rt="topics" data-cid="'+id+'">＋ Topic</button></div>',
+    '</div>',
+
+    // ── ToDos ──
+    '<div class="etpane" id="etp-todos-'+id+'" style="display:none">',
+      '<div class="rlist" id="rl-todos-'+id+'">',
+        (c.todos||[]).map(todoRowHtml).join(''),
+      '</div>',
+      '<button class="add-rel" data-rt="todo" data-cid="'+id+'">＋ ToDo</button>',
+    '</div>',
+
+    // ── Termine ──
+    '<div class="etpane" id="etp-termine-'+id+'" style="display:none">',
+      '<div class="rlist" id="rl-appts-'+id+'">',
+        (c.appointments||[]).map(apptRowHtml).join(''),
+      '</div>',
+      '<button class="add-rel" data-rt="appt" data-cid="'+id+'">＋ Appointment</button>',
+    '</div>',
+
+    '<hr class="sec" style="margin:12px 0 10px">',
+    '<div class="flex-end">',
+      '<button class="btn btn-ghost btn-sm ce-discard" data-id="'+id+'">Discard</button>',
+      '<button class="btn btn-primary btn-sm ce-apply" data-id="'+id+'">✓ Apply</button>',
+    '</div>'
+  ].join('');
+}
+
+// ── Relation-Zeile (Personen/Gruppen/Orgs/Themen) ─────────────────
+function relRowHtml(type, relListKey, name, rel) {
+  var rowId   = 'rr-' + uid();
+  var selId   = 'rrs-' + uid();
+  // Entitäts-Chosen (Multi, für Name)
+  var nameListKey = { persons:'persons', groups:'groups', orgs:'orgs', topics:'topics' }[type];
+  // Relationstyp: Single-Chosen
+  var relOpts = '<option value=""></option>';
+  (LISTS[relListKey]||[]).forEach(function(o) {
+    relOpts += '<option value="'+esc(o.symbol)+'"'+(o.symbol===rel?' selected':'')+'>'+esc(o.name)+'</option>';
+  });
+  if (rel && !(LISTS[relListKey]||[]).some(function(o){ return o.symbol===rel; })) {
+    relOpts += '<option value="'+esc(rel)+'" selected>'+esc(rel)+'</option>';
+  }
+  // Name: einfaches Input mit Chosen-Autocomplete (single)
+  var nameOpts = '<option value=""></option>';
+  (LISTS[nameListKey]||[]).forEach(function(n) {
+    nameOpts += '<option value="'+esc(n.symbol)+'"'+(n.symbol===name?' selected':'')+'>'+esc(n.name)+'</option>';
+  });
+  if (name && !(LISTS[nameListKey]||[]).some(function(n){ return n.symbol===name; })) {
+    nameOpts += '<option value="'+esc(name)+'" selected>'+esc(name)+'</option>';
+  }
+
+  return '<div class="rrow" data-rt="'+type+'" id="'+rowId+'">' +
+    '<select class="rn" id="rn-'+selId+'">'+nameOpts+'</select>' +
+    '<select class="rr" id="rr-'+selId+'">'+relOpts+'</select>' +
+    '<button class="rrem" type="button">×</button></div>';
+}
+
+// ── ToDo-Zeile ────────────────────────────────────────────────────
+// ⊞ bei einem noch nicht gespeicherten ToDo: speichert erst und öffnet dann das volle Formular
+var TODO_EDIT_URL     = '#[URLBase]#/works/#[Lang]#/wikipage/portal.todos.edit/_wiki.html';
+var TODO_FULL_NEW_BTN = '<button type="button" class="todo-view-btn todo-full-new" style="background:transparent;border:none;cursor:pointer;padding:2px 4px;color:inherit" title="Save and edit in full">⊞</button>';
+
+function todoRowHtml(t) {
+  t = t||{};
+  var selId    = 'todo-p-'+uid();
+  var ownerId  = 'todo-o-'+uid();
+  var prioId   = 'todo-pr-'+uid();
+  var stateId  = 'todo-st-'+uid();
+  var tPersonSym = t.personSymbol || t.person || '';
+  var tOwner     = String(t.owner || '');
+  var opts  = '<option value=""></option>';
+  LISTS.persons.forEach(function(p) {
+    opts += '<option value="'+esc(p.symbol)+'"'+(p.symbol===tPersonSym?' selected':'')+'>'+esc(p.name)+'</option>';
+  });
+  if (tPersonSym && !LISTS.persons.some(function(p){ return p.symbol===tPersonSym; })) {
+    opts += '<option value="'+esc(tPersonSym)+'" selected>'+esc(tPersonSym)+'</option>';
+  }
+  var ownerOpts = '<option value=""></option>';
+  (LISTS.teams||[]).forEach(function(g) {
+    ownerOpts += '<option value="'+esc(g.symbol)+'"'+(g.symbol===tOwner?' selected':'')+'>'+esc(g.name)+'</option>';
+  });
+  var defaultPrio  = String(t.priority || '4');
+  var defaultState = String(t.state    || '1');
+  var prioOpts = '';
+  LISTS.todoPriorities.forEach(function(p) {
+    prioOpts += '<option value="'+esc(p.symbol)+'"'+(p.symbol===defaultPrio?' selected':'')+'>'+esc(p.name)+'</option>';
+  });
+  var stateOpts = '';
+  LISTS.todoStates.forEach(function(s) {
+    stateOpts += '<option value="'+esc(s.symbol)+'"'+(s.symbol===defaultState?' selected':'')+'>'+esc(s.name)+'</option>';
+  });
+  return '<div class="rrow" data-rt="todo">' +
+    '<input type="hidden" class="tu" value="'+esc(t.uuid||uid())+'">' +
+    '<input type="text" class="tt" placeholder="Task" value="'+esc(t.task||'')+'" style="flex:2">' +
+    '<select class="towner" id="'+ownerId+'" title="Team">'+ownerOpts+'</select>' +
+    '<select class="tp" id="'+selId+'">'+opts+'</select>' +
+    '<select class="tprio" id="'+prioId+'" title="Priority">'+prioOpts+'</select>' +
+    '<select class="tstate" id="'+stateId+'" title="Status">'+stateOpts+'</select>' +
+    '<input type="date" class="td" value="'+esc(t.due||'')+'" style="flex:0 0 148px;font-family:var(--code-font-family);font-size:0.6875rem">' +
+    (t.uuid ? '<a class="todo-view-btn" href="#[URLBase]#/works/#[Lang]#/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'" title="Edit in full">⊞</a>' : TODO_FULL_NEW_BTN) +
+    '<button class="rrem" type="button">×</button></div>';
+}
+
+// Vollständiges ToDo-Formular im Overlay (todo_overlay.js): lokale Kopie und ein
+// geöffneter Editor werden angeglichen, damit das nächste Speichern nichts überschreibt
+window.todoOverlayApply = function(uuid, f) {
+  ((S.current && S.current.chunks) || []).forEach(function(c) {
+    c.todos = (c.todos || []).filter(function(t) {
+      if (t.uuid !== uuid) return true;
+      if (!f) return false;
+      t.task         = f.task;
+      t.personSymbol = f.personSymbol;
+      t.person       = f.personSymbol ? listName('persons', f.personSymbol) : '';
+      t.due          = f.due;
+      t.state        = f.state    ? Number(f.state)    : null;
+      t.priority     = f.priority ? Number(f.priority) : null;
+      t.owner        = f.owner;
+      return true;
+    });
+  });
+  $('.rrow[data-rt="todo"]').each(function() {
+    var $r = $(this);
+    if ($r.find('.tu').val() !== uuid) return;
+    if (!f) { $r.remove(); return; }
+    $r.find('.tt').val(f.task);
+    $r.find('.td').val(f.due);
+    [['.towner', f.owner], ['.tp', f.personSymbol], ['.tprio', f.priority], ['.tstate', f.state]].forEach(function(p) {
+      var $s = $r.find(p[0]);
+      if (p[1] && !$s.find('option[value="'+p[1]+'"]').length) $s.append($('<option>').val(p[1]).text(p[1]));
+      $s.val(p[1] || '').trigger('chosen:updated');
+    });
+  });
+  refreshSummaries();
+};
+
+// ── Termin-Zeile ─────────────────────────────────────────────────
+function apptRowHtml(a) {
+  a = a||{};
+  var selId = 'appt-r-'+uid();
+  var opts  = '<option value=""></option>';
+  LISTS.apptTypes.forEach(function(t) {
+    opts += '<option value="'+esc(t.symbol)+'"'+(t.symbol===(a.relation||'')?' selected':'')+'>'+esc(t.name)+'</option>';
+  });
+  if (a.relation && !LISTS.apptTypes.some(function(t){ return t.symbol===a.relation; })) {
+    opts += '<option value="'+esc(a.relation)+'" selected>'+esc(a.relation)+'</option>';
+  }
+  var dtParts  = (a.datetime||'').split('T');
+  var adDate   = dtParts[0] || '';
+  var adTime   = dtParts[1] || '';
+  return '<div class="rrow" data-rt="appt">' +
+    '<input type="hidden" class="au" value="'+esc(a.uuid||uid())+'">' +
+    '<input type="text" class="at" placeholder="Title" value="'+esc(a.title||'')+'"> ' +
+    '<select class="ar" id="'+selId+'">'+opts+'</select>' +
+    '<input type="date" class="ad" value="'+esc(adDate)+'" title="Date">' +
+    '<input type="time" class="ad-time" value="'+esc(adTime)+'" title="Time (optional)">' +
+    '<button class="rrem" type="button">×</button></div>';
+}
+
+// ── Chosen in einem Editor initialisieren ─────────────────────────
+function initEditorChosen(id) {
+  var $e = $('#cbe-'+id);
+
+  // Tags / Suchbegriffe (Multi)
+  $e.find('#ce-tags-'+id+', #ce-terms-'+id).each(function() {
+    var sel = '#'+$(this).attr('id');
+    initChosen(sel, { placeholder_text_multiple: 'Add tags…' });
+  });
+
+  // Relationstypen (Single) und Namen (Single mit freier Eingabe)
+  $e.find('.rrow .rn, .rrow .rr, .rrow .tp, .rrow .towner, .rrow .ar').each(function() {
+    initChosenSingle('#'+$(this).attr('id'));
+  });
+}
+
+// ── Editor öffnen ─────────────────────────────────────────────────
+function openEdit(id) {
+  var c = findChunk(id);
+  if (!c) return;
+  var $card = $('#cc-'+id);
+  $card.addClass('editing');
+  var $edit = $('#cbe-'+id);
+  // Immer neu aufbauen (TinyMCE wird beim Schließen entfernt)
+  $edit.html(buildEditorHtml(c));
+  initEditorChosen(id);
+  $('#cbv-'+id).hide();
+  $edit.show();
+  $edit.find('.ce-title').focus();
+  var _id = id, _c = c;
+  setTimeout(function() {
+    tinymce.init(tinyConfig({ selector: '#ce-text-'+_id, statusbar: true, elementpath: false, resize: 'vertical', height: 240 }))
+      .then(function(editors) {
+        if (editors && editors[0]) editors[0].setContent(_c.text || '');
+        if (S.current) renderFilesPanel(S.current.id, _id);
+      });
+  }, 50);
+}
+
+function closeEdit(id) {
+  var ed = tinymce.get('ce-text-'+id);
+  if (ed) ed.remove();
+  $('#cc-'+id).removeClass('editing');
+  var $edit = $('#cbe-'+id);
+  $edit.slideUp(150, function() { $edit.empty(); });
+  $('#cbv-'+id).show();
+  if (S.current) renderFilesPanel(S.current.id, id);
+}
+
+// ── Daten aus Editor lesen und auf Chunk schreiben ────────────────
+function applyEdit(id) {
+  var c = findChunk(id);
+  if (!c) return;
+  var $e = $('#cbe-'+id);
+
+  c.title       = $e.find('.ce-title').val().trim();
+  var ed        = tinymce.get('ce-text-'+id);
+  c.text        = ed ? ed.getContent() : $e.find('.ce-text').val();
+  if (ed) ed.remove();
+  c.tags        = $('#ce-tags-'+id).val() || [];
+  c.searchterms = $('#ce-terms-'+id).val() || [];
+
+  // Relationen
+  ['persons','groups','orgs','topics'].forEach(function(type) {
+    c[type] = [];
+    $e.find('.rrow[data-rt="'+type+'"]').each(function() {
+      var $rn     = $(this).find('.rn');
+      var symbol  = $rn.val();
+      if (!symbol) return;
+      var name    = $rn.find('option:selected').text().trim() || symbol;
+      c[type].push({ symbol: symbol, name: name, relation: $(this).find('.rr').val() });
+    });
+  });
+
+  // ToDos — preserve fields not shown in the editor (state, relorder)
+  var oldTodos = {};
+  (c.todos || []).forEach(function(t) { if (t.uuid) oldTodos[t.uuid] = t; });
+  c.todos = [];
+  $e.find('.rrow[data-rt="todo"]').each(function() {
+    var task = $(this).find('.tt').val().trim();
+    if (!task) return;
+    var uuid         = $(this).find('.tu').val();
+    var $tp          = $(this).find('.tp');
+    var personSymbol = $tp.val();
+    var personName   = personSymbol ? ($tp.find('option:selected').text().trim() || personSymbol) : '';
+    var old          = oldTodos[uuid] || {};
+    c.todos.push({ uuid: uuid, task: task, owner: $(this).find('.towner').val() || '',
+                   personSymbol: personSymbol, person: personName,
+                   priority: $(this).find('.tprio').val() || '4', due: $(this).find('.td').val(),
+                   state: $(this).find('.tstate').val() || '1', relorder: old.relorder });
+  });
+
+  // Termine
+  c.appointments = [];
+  $e.find('.rrow[data-rt="appt"]').each(function() {
+    var title = $(this).find('.at').val().trim();
+    if (!title) return;
+    var apptDate = $(this).find('.ad').val();
+    var apptTime = $(this).find('.ad-time').val();
+    var apptDt   = apptDate ? (apptTime ? apptDate + 'T' + apptTime : apptDate) : '';
+    c.appointments.push({ uuid: $(this).find('.au').val(), title: title, relation: $(this).find('.ar').val(), datetime: apptDt });
+  });
+
+  if (c.appointments.some(function(a) { return !a.datetime; }) &&
+      !confirm('One or more appointments have no date. Save anyway?')) return;
+
+  markDirty();
+
+  // Karte in-place ersetzen
+  var idx   = findIdx(id);
+  var total = (S.current.chunks||[]).length;
+  $('#cc-'+id).replaceWith(buildChunkCard(c, idx, total));
+  renderFilesPanel(S.current.id, id);
+
+  // Inhaltsverzeichnis und Zusammenfassungen aktualisieren
+  refreshTOC();
+  refreshSummaries();
+  return true;
+}
+
+// ── Helpers ──────────────────────────────────────────────────────
+function findChunk(id) {
+  var found = null;
+  ((S.current&&S.current.chunks)||[]).forEach(function(c){ if(c.id===id) found=c; });
+  return found;
+}
+function findIdx(id) {
+  var arr = (S.current&&S.current.chunks)||[];
+  for (var i=0;i<arr.length;i++) { if(arr[i].id===id) return i; }
+  return -1;
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  MINUTES META MODAL
+// ══════════════════════════════════════════════════════════════════
+
+function openModal(m) {
+  var isNew = !m.title;
+  $('#modal-title').text(isNew ? 'New minutes' : 'Edit minutes');
+
+  var partId = 'mm-parts-'+uid();
+  var audId  = 'mm-aud-'  +uid();
+  var conId  = 'mm-con-'  +uid();
+  var pubId  = 'mm-pub-'  +uid();
+
+  function pgOpts(sel) {
+    var s = String(sel || '');
+    var o = '<option value=""></option>';
+    (LISTS.permGroups || []).forEach(function(g) {
+      o += '<option value="'+esc(g.symbol)+'"'+(g.symbol===s?' selected':'')+'>'+esc(g.name)+'</option>';
+    });
+    if (s && !(LISTS.permGroups||[]).some(function(g){ return g.symbol===s; }))
+      o += '<option value="'+esc(s)+'" selected>'+esc(s)+'</option>';
+    return o;
+  }
+
+  var html = [
+    '<div class="row">',
+      '<div class="col field"><label>Title</label>',
+        '<input type="text" id="mm-title" value="'+esc(m.title||'')+'" placeholder="Title"></div>',
+      '<div class="col field" style="flex:0 0 160px"><label>Date</label>',
+        '<input type="date" id="mm-date" value="'+esc(m.date||today())+'"></div>',
+    '</div>',
+    '<div class="field"><label>Participants</label>',
+      chosenMultiSelect(partId, 'persons', m.participants, 'Add participants…'),
+    '</div>',
+    '<div class="field"><label>Introduction</label>',
+      '<textarea id="mm-intro"></textarea></div>',
+    '<hr class="sec">',
+    '<div class="field"><label>Footer title</label>',
+      '<input type="text" id="mm-ftitle" value="'+esc(m.footerTitle||'Summary')+'"></div>',
+    '<div class="field"><label>Footer text</label>',
+      '<textarea id="mm-ftext"></textarea></div>',
+    '<hr class="sec">',
+    '<div style="font-family:var(--code-font-family);font-size:0.625rem;letter-spacing:.1em;',
+         'text-transform:uppercase;color:var(--text-3);margin-bottom:10px">Access rights</div>',
+    '<div class="row">',
+      '<div class="col field"><label>Readers</label>',
+        '<select id="'+audId+'">'+pgOpts(m.audience)+'</select></div>',
+      '<div class="col field"><label>Contributors</label>',
+        '<select id="'+conId+'">'+pgOpts(m.contribute)+'</select></div>',
+      '<div class="col field"><label>Publisher</label>',
+        '<select id="'+pubId+'">'+pgOpts(m.publisher)+'</select></div>',
+    '</div>'
+  ].join('');
+
+  var introContent = m.intro      || '';
+  var ftextContent = m.footerText || '';
+
+  $('#modal-body').html(html);
+  $('#overlay').addClass('open');
+
+  // Chosen für Teilnehmer + Berechtigungsfelder + TinyMCE für Textfelder
+  setTimeout(function() {
+    initChosen('#'+partId, { placeholder_text_multiple: 'Participants…' });
+    initChosenSingle('#'+audId);
+    initChosenSingle('#'+conId);
+    initChosenSingle('#'+pubId);
+    tinymce.init(tinyConfig({ selector: '#mm-intro', height: 180 }))
+      .then(function(eds) { if (eds && eds[0]) eds[0].setContent(introContent); });
+    tinymce.init(tinyConfig({ selector: '#mm-ftext', height: 150 }))
+      .then(function(eds) { if (eds && eds[0]) eds[0].setContent(ftextContent); });
+    $('#mm-title').focus();
+  }, 60);
+
+  $('#modal-ok').show().html('Save').css({'background':'','border-color':''}).off('click').on('click', function() {
+    var title = $('#mm-title').val().trim();
+    if (!title) { toast('Please enter a title','error'); return; }
+    var introEd = tinymce.get('mm-intro');
+    var ftextEd = tinymce.get('mm-ftext');
+    m.title        = title;
+    m.date         = $('#mm-date').val() || today();
+    m.participants     = $('#'+partId).val() || [];
+    m.participantNames = m.participants.map(function(sym) {
+      var $opt = $('#'+partId+' option[value="'+sym+'"]');
+      return $opt.length ? $opt.text().trim() : sym;
+    });
+    m.intro        = introEd ? introEd.getContent() : $('#mm-intro').val();
+    m.footerTitle  = $('#mm-ftitle').val().trim() || 'Summary';
+    m.footerText   = ftextEd ? ftextEd.getContent() : $('#mm-ftext').val();
+    m.audience     = $('#'+audId).val() || '';
+    m.contribute   = $('#'+conId).val() || '';
+    m.publisher    = $('#'+pubId).val() || '';
+    if (!S.current || S.current.id !== m.id) { m.chunks = []; S.current = m; }
+    markDirty();
+    closeModalFn();
+    renderView();
+    renderSidebar();
+    save();
+  });
+}
+
+function closeModalFn() {
+  var introEd = tinymce.get('mm-intro');
+  var ftextEd = tinymce.get('mm-ftext');
+  if (introEd) introEd.remove();
+  if (ftextEd) ftextEd.remove();
+  $('#overlay').removeClass('open');
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  PROTOKOLL LÖSCHEN
+// ══════════════════════════════════════════════════════════════════
+
+function showEmptyState() {
+  $('#topbar-title').html('—');
+  $('#topbar-right').html('');
+  $('#content').html(
+    '<div class="empty-state">' +
+    '<span class="eicon">📋</span>' +
+    '<h2>No minutes selected</h2>' +
+    '</div>'
+  );
+}
+
+function deleteMinutes(withChunks) {
+  var m = S.current;
+  if (!m) return;
+  var url = API + '/minutes/' + DOC + '/' + encodeURIComponent(m.id) + (withChunks ? '?chunks=1' : '');
+  $.ajax({ url: url, method: 'DELETE' })
+    .done(function() {
+      S.list    = S.list.filter(function(e) { return e.id !== m.id; });
+      S.current = null;
+      S.dirty   = false;
+      renderSidebar();
+      showEmptyState();
+      toast('Minutes deleted');
+    })
+    .fail(function(xhr) {
+      var msg = 'Deleting failed';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      toast(msg, 'error');
+    });
+}
+
+function lockMinutes() {
+  var m = S.current;
+  if (!m) return;
+  apiPost('minutes', DOC, m.id, {action: 'lock'})
+    .done(function(res) {
+      if (res && res.Result === 'OK') {
+        m.locked = true;
+        S.dirty = false;
+        toast('Minutes finalized');
+        renderView();
+      } else {
+        toast((res && res.Message) || 'Finalizing failed', 'error');
+      }
+    })
+    .fail(function(xhr) {
+      var msg = 'Finalizing failed';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      toast(msg, 'error');
+    });
+}
+
+function confirmLockMinutes() {
+  var m = S.current;
+  if (!m) return;
+  $('#modal-title').text('Finalize minutes');
+  $('#modal-body').html(
+    '<p style="margin-bottom:12px">The minutes <strong>' + esc(m.title||'(Untitled)') + '</strong>' +
+    ' will be finalized and can no longer be edited afterwards.</p>' +
+    '<p style="color:var(--text-3);font-size:0.8125rem">The current state of all ToDos is frozen and ' +
+    'kept in the minutes as read-only content. ' +
+    'No new entries can be added.</p>'
+  );
+  $('#modal-ok')
+    .show()
+    .html('Finalize')
+    .css({'background': 'var(--warning, #d97706)', 'border-color': 'var(--warning, #d97706)'})
+    .off('click').on('click', function() { closeModalFn(); lockMinutes(); });
+  $('#overlay').addClass('open');
+}
+
+function cloneMinutes() {
+  var m = S.current;
+  if (!m) return;
+  apiPost('minutes', DOC, m.id, {action: 'clone'})
+    .done(function(res) {
+      if (res && res.Result === 'OK' && res.Message) {
+        toast('Minutes cloned');
+        loadList(false).done(function() {
+          loadById(res.Message).done(function() { renderSidebar(); });
+        });
+      } else {
+        toast((res && res.Message) || 'Klonen fehlgeschlagen', 'error');
+      }
+    })
+    .fail(function(xhr) {
+      var msg = 'Klonen fehlgeschlagen';
+      try { msg = JSON.parse(xhr.responseText).Message || msg; } catch(e) {}
+      toast(msg, 'error');
+    });
+}
+
+function confirmCloneMinutes() {
+  var m = S.current;
+  if (!m) return;
+  var openTodos = 0;
+  (m.chunks || []).forEach(function(c) {
+    (c.todos || []).forEach(function(t) {
+      if ([8,9].indexOf(Number(t.state)) === -1) openTodos++;
+    });
+  });
+  var todoNote = openTodos > 0
+    ? '<p style="color:var(--text-3);font-size:0.8125rem">Die <strong>' + openTodos + ' offenen Todo(s)</strong> ' +
+      'will be carried over to the new minutes and continued there.</p>'
+    : '<p style="color:var(--text-3);font-size:0.8125rem">The minutes contain no open ToDos.</p>';
+  var lockNote = m.locked
+    ? ''
+    : '<p style="margin-bottom:8px;color:var(--text-3);font-size:0.8125rem">The original is ' +
+      'finalized (locked) and the current state of the ToDos is frozen.</p>';
+  $('#modal-title').text('Clone minutes');
+  $('#modal-body').html(
+    '<p style="margin-bottom:12px">The minutes <strong>' + esc(m.title||'(Untitled)') + '</strong> ' +
+    'will be created as a copy.</p>' +
+    lockNote +
+    todoNote
+  );
+  $('#modal-ok')
+    .show()
+    .html('Clone')
+    .css({'background': 'var(--accent)', 'border-color': 'var(--accent)'})
+    .off('click').on('click', function() { closeModalFn(); cloneMinutes(); });
+  $('#overlay').addClass('open');
+}
+
+function confirmDeleteMinutes() {
+  var m = S.current;
+  if (!m) return;
+  var chunkCount = (m.chunks || []).length;
+
+  $('#modal-title').text('Delete minutes');
+
+  var html =
+    '<p style="margin-bottom:14px">Really delete the minutes <strong>' + esc(m.title || '(Untitled)') + '</strong>' +
+    ' of ' + esc(m.date || '—') + '?</p>';
+
+  if (chunkCount > 0) {
+    html +=
+      '<label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:0.875rem">' +
+      '<input type="checkbox" id="del-chunks-chk" style="width:16px;height:16px">' +
+      ' Also delete the related items (' + chunkCount + ')' +
+      '</label>';
+  }
+
+  $('#modal-body').html(html);
+  $('#modal-ok')
+    .show()
+    .html('Delete')
+    .css({'background':'var(--danger)','border-color':'var(--danger)'})
+    .off('click').on('click', function() {
+      var withChunks = chunkCount > 0 && $('#del-chunks-chk').prop('checked');
+      closeModalFn();
+      deleteMinutes(withChunks);
+    });
+  $('#overlay').addClass('open');
+}
+
+
+// ══════════════════════════════════════════════════════════════════
+//  EVENT HANDLERS
+// ══════════════════════════════════════════════════════════════════
+
+$(function() {
+
+  // ── Sidebar-Toggle (Mobile) ──
+  $('#topbar').prepend('<button id="sidebar-toggle" class="btn btn-ghost btn-sm" style="font-size:1.125rem;padding:5px 10px">☰</button>');
+  $('#app').append('<div id="sidebar-backdrop"></div>');
+  $(document).on('click', '#sidebar-toggle', function() { $('#app').toggleClass('sidebar-open'); });
+  $(document).on('click', '#sidebar-backdrop', function() { $('#app').removeClass('sidebar-open'); });
+
+  // ── Sidebar ──
+  $(document).on('click', '.mnav', function() {
+    var id = $(this).data('id');
+    $('#app').removeClass('sidebar-open');
+    if (S.current && S.current.id===id) return;
+    if (S.dirty && !confirm('Unsaved changes – switch anyway?')) return;
+    loadById(id).done(function(){ renderSidebar(); });
+  });
+
+  $(document).on('click', '#btn-load-more', function() { loadList(true); });
+  $(document).on('click', '#btn-new', function() { openModal(newMinutes()); });
+  $(document).on('click', '#btn-edit-meta', function() { if (S.current) openModal(S.current); });
+  $(document).on('click', '#btn-lock',           function() { if (S.current) confirmLockMinutes(); });
+  $(document).on('click', '#btn-clone',          function() { if (S.current) confirmCloneMinutes(); });
+  $(document).on('click', '#btn-delete-minutes', function() { if (S.current) confirmDeleteMinutes(); });
+  $(document).on('click', '#btn-print', function() {
+    if (S.current) window.open('print.html?id='+encodeURIComponent(S.current.id), 'minutes-print');
+  });
+  $(document).on('click', '#btn-save', function() { save(); });
+
+  // ── TOC → Chunk scrollen ──
+  $(document).on('click', '.toc-scroll', function() {
+    var cid = $(this).data('cid');
+    var $el = $('#cc-'+cid);
+    if ($el.length) {
+      $('#content').animate({ scrollTop: $('#content').scrollTop() + $el.position().top - 16 }, 280);
+    }
+  });
+
+  // ── Chunk hinzufügen ──
+  $(document).on('click', '#btn-add-chunk', function() {
+    if (!S.current) return;
+    var c = newChunk();
+    S.current.chunks = S.current.chunks || [];
+    S.current.chunks.push(c);
+    markDirty();
+    renderView();
+    openEdit(c.id);
+    setTimeout(function() {
+      var $el = $('#cc-'+c.id);
+      if ($el.length) $('#content').animate({ scrollTop: $('#content').scrollTop()+$el.position().top-20 }, 280);
+    }, 220);
+  });
+
+  // ── Edit öffnen/schließen ──
+  $(document).on('click', '.toggle-edit', function(e) {
+    e.stopPropagation();
+    var id = $(this).data('id');
+    if ($('#cbe-'+id).is(':visible')) { applyEdit(id); } else { openEdit(id); }
+  });
+
+  $(document).on('click', '.ce-apply',   function() { applyEdit($(this).data('id')); });
+  $(document).on('click', '.todo-full-new', function() {
+    var $row = $(this).closest('.rrow');
+    var uuid = $row.find('.tu').val();
+    if (!$row.find('.tt').val().trim()) { toast('Please enter the task first', 'error'); return; }
+    var cid = ($row.closest('.rlist').attr('id') || '').replace(/^rl-todos-/, '');
+    if (applyEdit(cid) !== true) return;
+    var req = save();
+    if (!req) { toast('Saving in progress – please try again in a moment', 'error'); return; }
+    req.done(function() { openTodoOverlay(TODO_EDIT_URL + '?uuid=' + encodeURIComponent(uuid)); });
+  });
+  $(document).on('click', '.ce-discard', function() { closeEdit($(this).data('id')); });
+
+  // ── Chunk löschen ──
+  $(document).on('click', '.del-chunk', function() {
+    var id = $(this).data('id');
+    if (!confirm('Delete item?')) return;
+    S.current.chunks = (S.current.chunks||[]).filter(function(c){ return c.id!==id; });
+    markDirty(); renderView();
+  });
+
+  // ── Chunk verschieben ──
+  $(document).on('click', '.move-up', function(e) {
+    e.stopPropagation();
+    var id = $(this).data('id'), i = findIdx(id), a = S.current.chunks;
+    if (i<=0) return;
+    var t=a[i-1]; a[i-1]=a[i]; a[i]=t;
+    markDirty(); renderView();
+  });
+
+  $(document).on('click', '.move-down', function(e) {
+    e.stopPropagation();
+    var id = $(this).data('id'), i = findIdx(id), a = S.current.chunks;
+    if (i<0||i>=a.length-1) return;
+    var t=a[i+1]; a[i+1]=a[i]; a[i]=t;
+    markDirty(); renderView();
+  });
+
+  // ── Edit-Tabs ──
+  $(document).on('click', '.etab', function() {
+    var $edit = $(this).closest('.cbedit');
+    $edit.find('.etab').removeClass('active'); $(this).addClass('active');
+    var tab = $(this).data('etab');
+    var cid = $edit.attr('id').replace('cbe-','');
+    $edit.find('.etpane').hide();
+    $('#etp-'+tab+'-'+cid).show();
+    // Chosen nach Tab-Wechsel updaten
+    $edit.find('select').trigger('chosen:updated');
+  });
+
+  // ── Relation-Zeile hinzufügen ──
+  $(document).on('click', '.add-rel', function() {
+    var type = $(this).data('rt');
+    var cid  = $(this).data('cid');
+    var $list, rowHtml;
+
+    if (type==='todo') {
+      $list = $('#rl-todos-'+cid);
+      rowHtml = todoRowHtml({});
+    } else if (type==='appt') {
+      $list = $('#rl-appts-'+cid);
+      rowHtml = apptRowHtml({});
+    } else {
+      var relListKey = {persons:'personRels',groups:'groupRels',orgs:'orgRels',topics:'topicRels'}[type];
+      $list = $('#rl-'+type+'-'+cid);
+      rowHtml = relRowHtml(type, relListKey, '', '');
+    }
+
+    $list.append(rowHtml);
+
+    // Chosen auf neuen Selects initialisieren
+    $list.find('.rrow:last select').each(function() {
+      if (!$(this).next('.chosen-container').length) {
+        initChosenSingle('#'+$(this).attr('id'));
+      }
+    });
+  });
+
+  // ── Relation-Zeile entfernen ──
+  $(document).on('click', '.rrem', function() { $(this).closest('.rrow').remove(); });
+
+  // ── Modal schließen ──
+  $(document).on('click', '#modal-x, #modal-cancel', closeModalFn);
+  $(document).on('click', '#overlay', function(e) { if ($(e.target).is('#overlay')) closeModalFn(); });
+
+  // ── Ctrl+S ──
+  $(document).on('keydown', function(e) {
+    if ((e.ctrlKey||e.metaKey)&&e.key==='s') { e.preventDefault(); if(S.current&&S.dirty) save(); }
+  });
+
+  // ── Init ──
+  if (typeof WRITABLE !== 'undefined' && WRITABLE) { $('#btn-new').show(); }
+});
+</script>
+</body>
+</html>

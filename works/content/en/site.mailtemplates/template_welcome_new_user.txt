@@ -1,0 +1,20 @@
+Subject: Welcome to __PORTAL_TITLE__
+
+$formdata(salutation)
+
+we have created an account for you on our portal.
+
+The address is: https://__DOMAIN__
+
+Your e-mail address is on file. You receive a password by clicking the
+login button at the top right and then the link "Forgot password"; the
+login details (login name and password) are sent to the address on file.
+
+You can change your personal data under "My profile" after signing in.
+There you will also find the button "Change password", and you can create
+your own start page.
+
+Your account is limited to public content and the content of your groups.
+
+Kind regards
+__PORTAL_TITLE__

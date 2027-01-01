@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+
+<html>
+   <head>
+      <meta charset="UTF-8">
+      <title>#[DocTitle]#</title>
+
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/screen.css?v=20261025"      type="text/css" media="screen">
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/print.css?v=20261025"       type="text/css" media="print">
+      <link rel="icon" href="../../wikipage/#[ThisTemplate]#/skin/favicon.png" type="image/png" sizes="64x64">
+      <link rel="apple-touch-icon" href="../../wikipage/#[ThisTemplate]#/skin/apple-touch-icon.png">
+
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+
+#[GetProcessingInfo -format meta]#
+
+      <meta name="keywords" content="#[Keywords]#">
+      <meta name="title" content="#[DocTitle]#">
+      <meta name="description" content="#[DocTitle]#">
+
+      <style media="screen" type="text/css">
+         .source {
+            display: block;
+            white-space: pre;
+            font-family: "Courier New", Courier, Monospace;
+            font-size: 90%;
+            font-weight: 300;
+            color: #000;
+            margin-top: 0.5em;
+            margin-bottom: 0.5em;
+            background-color: white;
+         }
+      </style>
+
+      <style media="print" type="text/css">
+         .source {
+            display: block;
+            white-space: pre;
+            font-family: "Courier New", Courier, Monospace;
+            font-size: 90%;
+            font-weight: 300;
+            color: #000;
+            margin-top: 0.5em;
+            margin-bottom: 0.5em;
+            background-color: white;
+         }
+      </style>
+      #[StyleControl]#
+   </head>
+
+   <body>
+      <div class="container">
+         <div class="banner">
+            #[PageFunctions]#
+         </div>
+
+         <div class="column left">
+            <div class="navi4_tiles" >
+               #[NavigationDynamic]#
+               #[NavigationLeft]#
+            </div>
+         <div class="column middle">
+            <div class="content">
+            <div class="source">
+               #[Content]#
+            </div>
+         </div>
+
+         <div class="side">
+            #[Sidenotes]#
+         </div> 
+      </div>
+
+      <div class="cleardiv"></div>
+   </div>
+   </body>
+</html>
+
+

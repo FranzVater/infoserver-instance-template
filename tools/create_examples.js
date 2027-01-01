@@ -28,7 +28,7 @@ const GROUP    = 2005001;
 const THREAD   = '3f6c2a9e-8d41-4b7a-9c15-2e7d4a1b0c01';
 const MINUTES  = '5a9d1e3b-6c27-4f80-8b42-91c3e5d7a002';
 const COMLOG   = '8c4e2b7a-1d93-4e6f-a058-73b1c9d2e003';
-const LANG     = 'de';
+const LANGS    = ['de', 'en'];
 
 const login = process.argv[2];
 if (!login) { console.error('Aufruf: create_examples.js <admin-login>'); process.exit(1); }
@@ -51,8 +51,9 @@ if (!await queryOne('SELECT 1 FROM is_ugmembers WHERE ugid = $1 AND userid = $2'
    log(`${login} ist Mitglied der Beispielgruppe`);
 }
 
-// 2. Gruppenseite aus template.group (wie processors/UserGroupPage.js)
-{
+// 2. Gruppenseite je Sprache aus template.group (wie processors/UserGroupPage.js)
+for (const LANG of LANGS) {
+   if (!existsSync(path.join(config.workbase, LANG, 'template.group', '_wiki.html'))) continue;
    const docname = `group.${GROUP}`;
    const docpath = `works/${LANG}/${docname}`;
    const docdir  = path.join(config.workbase, LANG, docname);
@@ -67,7 +68,7 @@ if (!await queryOne('SELECT 1 FROM is_ugmembers WHERE ugid = $1 AND userid = $2'
           VALUES ($1, 'Beispielgruppe', 'group', $2, $3, $3, $3, $3, $4, $5, $6)`,
          [docpath, randomUUID(), GROUP, config.ownerAccount ? String(config.ownerAccount) : '2005000',
           tmpl?.pagetemplate ?? 'pt_desktop_1', tmpl?.skin ?? 'skin.site']);
-      log('Gruppenseite angelegt');
+      log(`Gruppenseite angelegt (${LANG})`);
    }
 }
 

@@ -1,0 +1,15 @@
+Subject:Please confirm your details for the Linux migration checklist
+
+Thank you for your details for the Windows-to-Linux decision checklist
+of __PORTAL_TITLE__!
+
+So that your details are saved as valid, please confirm them by clicking
+the following link:
+
+$formdata(confirmurl)
+
+If you did not fill in this checklist yourself, you can simply ignore this
+e-mail.
+
+Kind regards
+__PORTAL_TITLE__

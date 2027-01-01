@@ -1,0 +1,42 @@
+<h2>Example: info page</h2>
+
+<p>
+  An info page is the simplest kind of page: an HTML fragment displayed within the portal's page frame.
+  Anyone with write access edits it using the pencil at the top right.
+</p>
+
+<h3>Headings and text</h3>
+<p>
+  Paragraphs, <b>bold</b>, <i>italic</i> and <a href="../beispiel.index/_wiki.html">links to other pages</a>.
+  Links to pages within the portal are written as relative links: <span class="code">../&lt;page&gt;/_wiki.html</span>.
+</p>
+
+<h3>Lists</h3>
+<ul>
+  <li>Item one</li>
+  <li>Item two
+    <ol>
+      <li>Sub-item</li>
+    </ol>
+  </li>
+</ul>
+
+<h3>Table</h3>
+<table class="list">
+  <tr><th>Column A</th><th>Column B</th></tr>
+  <tr><td>Value 1</td><td>Value 2</td></tr>
+  <tr><td>Value 3</td><td>Value 4</td></tr>
+</table>
+
+<h3>Side note</h3>
+<div class="sidenote">A side note (class <span class="code">sidenote</span>).</div>
+
+<h3>Processors</h3>
+<p>
+  Placeholders of the form <span class="code">&#35;[Name -arg value]#</span> are replaced when the page is delivered.
+  This page, for example, is called "#[DocTitle]#". All processors are listed in the admin area under "Processor catalogue".
+</p>
+
+<h3>Files</h3>
+<p>Attached files are stored in the page's subfolder <span class="filename">files/</span>:</p>
+#[DocFiles]#

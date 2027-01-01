@@ -136,13 +136,14 @@ echo "  Seiten und Skins aus der Vorlage kopiert"
 
 # ── 2. Geteilte Docs als Symlinks auf infoserver-base ──────────────────────
 # Alle Docs, die seed.sql einträgt und die die Vorlage nicht selbst mitbringt
+# de und en verlinken auf dieselben Seiten; infoserver-base hat sie nur auf Deutsch
 CONTENT="$INST/works/content/de"
 REL="$(realpath -m --relative-to="$CONTENT" "$BASE_DIR/works/content/de")"
 n=0
 for d in $(grep -oE "VALUES \('works/de/[^'/]+'" "$BASE_DIR/schema/seed.sql" | sed "s/.*works\/de\///; s/'//" | sort -u); do
-   [ -e "$CONTENT/$d" ] && continue
    [ -d "$BASE_DIR/works/content/de/$d" ] || continue
-   ln -s "$REL/$d" "$CONTENT/$d"; n=$((n+1))
+   [ -e "$CONTENT/$d" ] || { ln -s "$REL/$d" "$CONTENT/$d"; n=$((n+1)); }
+   [ -e "$INST/works/content/en/$d" ] || ln -s "$REL/$d" "$INST/works/content/en/$d"
 done
 echo "  $n Docs aus infoserver-base verlinkt (Admin-Seiten, Handbücher, …)"
 
@@ -227,8 +228,8 @@ EOF
 fi
 
 if [ $WITH_EXAMPLES = 0 ]; then
-   rm -rf "$CONTENT"/beispiel.*
-   [ $WITH_DB = 1 ] && "${PSQL[@]}" -c "DELETE FROM infoserver.is_docs WHERE path LIKE 'works/de/beispiel.%'" >/dev/null
+   rm -rf "$INST"/works/content/{de,en}/beispiel.*
+   [ $WITH_DB = 1 ] && "${PSQL[@]}" -c "DELETE FROM infoserver.is_docs WHERE path LIKE 'works/de/beispiel.%' OR path LIKE 'works/en/beispiel.%'" >/dev/null
 fi
 
 # ── 5. Rechte ───────────────────────────────────────────────────────────────
@@ -241,7 +242,7 @@ cat <<EOF
 Fertig: $INST
 
 Noch zu tun:
-  1. Platzhalter in works/content/de/site/kontakt.html, impressum.html und datenschutz.html ausfüllen.
+  1. Platzhalter in works/content/{de,en}/site/kontakt.html, impressum.html und datenschutz.html ausfüllen.
   2. Mailserver in siteadmin/config/server.ini eintragen ([MailServer]).
   3. infoserver-node auf die Instanz zeigen lassen: echo "INSTANCE_DIR=$INST" > $NODE_DIR/instance.conf
      (ein Serverprozess je Instanz) und den Server starten bzw. den Dienst einrichten

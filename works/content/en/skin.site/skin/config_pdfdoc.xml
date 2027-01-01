@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="viconfig.xsl" type="text/xsl" ?>
+
+<!DOCTYPE configuration  [
+   <!ELEMENT configuration     (property*, area*)>
+      <!ELEMENT area           (property*, supergroup*)>
+         <!ELEMENT supergroup       (property*, group*)>
+            <!ELEMENT group         (property*, item*)>
+               <!ELEMENT item          (property*)>
+                  <!ELEMENT property      (#PCDATA)>
+
+                  <!ATTLIST configuration name       CDATA #REQUIRED>
+                  <!ATTLIST configuration text       CDATA #REQUIRED>
+                  <!ATTLIST configuration help       CDATA #REQUIRED>
+                  <!ATTLIST configuration override   CDATA #IMPLIED>
+
+                  <!ATTLIST area          name       CDATA #REQUIRED>
+                  <!ATTLIST area          text       CDATA #IMPLIED>
+                  <!ATTLIST area          help       CDATA #IMPLIED>
+                  <!ATTLIST area          override   CDATA #IMPLIED>
+
+                  <!ATTLIST supergroup    name       CDATA #REQUIRED>
+                  <!ATTLIST supergroup    text       CDATA #IMPLIED>
+                  <!ATTLIST supergroup    help       CDATA #IMPLIED>
+                  <!ATTLIST supergroup    override   CDATA #IMPLIED>
+
+                  <!ATTLIST group         name       CDATA #REQUIRED>
+                  <!ATTLIST group         text       CDATA #IMPLIED>
+                  <!ATTLIST group         help       CDATA #IMPLIED>
+                  <!ATTLIST group         override   CDATA #IMPLIED>
+
+                  <!ATTLIST item          name       CDATA #REQUIRED>
+                  <!ATTLIST item          text       CDATA #IMPLIED>
+                  <!ATTLIST item          help       CDATA #IMPLIED>
+                  <!ATTLIST item          override   CDATA #IMPLIED>
+
+                  <!ATTLIST property      sym        CDATA       #REQUIRED>
+                  <!ATTLIST property      text       CDATA       #REQUIRED>
+                  <!ATTLIST property      visible    (yes|no)    "yes">
+                  <!ATTLIST property      editable   (yes|no)    "yes">
+                  <!ATTLIST property      datatype   (bool|text|number|colour|font) "text">
+                  <!ATTLIST property      visual     (button|textbox|entry|list|list_ed|radiobutton|checkbox|spinbox|colour|font) "entry">
+                  <!ATTLIST property      range      CDATA       "0 100 1">
+                  <!ATTLIST property      lowlimit   CDATA       #REQUIRED>
+                  <!ATTLIST property      highlimit  CDATA       #REQUIRED>
+                  <!ATTLIST property      regexp     CDATA       ".*" >
+                  <!ATTLIST property      procname   CDATA       #IMPLIED>
+                  <!ATTLIST property      procargs   CDATA       #IMPLIED>
+                  <!ATTLIST property      help       CDATA       #IMPLIED>
+                  <!ATTLIST property      override   (yes|no)    "no">
+                  <!ATTLIST property      audit      CDATA       #IMPLIED>
+                  <!ATTLIST property      eus        CDATA       #IMPLIED>
+]>
+
+<configuration name="option" text="@lab_config_pdfdoc" help="">
+   <area name="pdfdoc" text="">
+      <supergroup name="wkhtmltopdf" text="@wkhtmltopdf">
+         <group name="global">
+            <property sym="quiet" help="" text="@lab_pdfdoc_" datatype="bool" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">1</property>
+            <property sym="grayscale" help="" text="@lab_pdfdoc_" datatype="bool" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">0</property>
+            <property sym="lowquality" help="" text="@lab_pdfdoc_" datatype="bool" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">0</property>
+            <property sym="no-pdf-compression" help="" text="@lab_pdfdoc_" datatype="bool" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">0</property>
+            <property sym="disable-dotted-lines" help="" text="@lab_pdfdoc_" datatype="bool" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="disable-toc-links" help="" text="@lab_pdfdoc_" datatype="bool" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="header-line" help="" text="@lab_pdfdoc_" datatype="bool" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">1</property>
+            <property sym="footer-line" help="" text="@lab_pdfdoc_" datatype="bool" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">1</property>
+            <property sym="no-outline" help="" text="@lab_pdfdoc_" datatype="bool" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">0</property>
+            <property sym="outline-depth" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">3</property>
+            <property sym="image-dpi" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">600</property>
+            <property sym="image-quality" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">97</property>
+            <property sym="margin-bottom" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">10mm</property>
+            <property sym="margin-left" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">25mm</property>
+            <property sym="margin-right" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">25mm</property>
+            <property sym="margin-top" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">10mm</property>
+            <property sym="orientation" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">Portrait</property>
+            <property sym="page-size" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">A4</property>
+            <property sym="output-format" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">pdf</property>
+            <property sym="image-dpi" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">600</property>
+            <property sym="footer-font-name" help="" text="@lab_pdfdoc_" datatype="text" visual="font" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">Helvetica</property>
+            <property sym="footer-font-size" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">10</property>
+            <property sym="header-font-name" help="" text="@lab_pdfdoc_" datatype="text" visual="font" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">Helvetica</property>
+            <property sym="header-font-size" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">10</property>
+            <property sym="footer-spacing" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">2</property>
+            <property sym="header-spacing" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">2</property>
+            <property sym="title" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="footer-center" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="footer-left" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"></property>
+            <property sym="footer-right" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">[page]/[topage]</property>
+            <property sym="header-center" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="header-left" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">[section]</property>
+            <property sym="header-right" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+
+         </group>
+         <group name="page">
+            <property sym="background" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">0</property>
+            <property sym="enable-external-links" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">0</property>
+            <property sym="enable-internal-links" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">1</property>
+            <property sym="enable-smart-shrinking" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">0</property>
+            <property sym="enable-forms" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">0</property>
+            <property sym="images" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">1</property>
+            <property sym="print-media-type" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">1</property>
+            <property sym="enable-toc-back-links" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">1</property>
+            <property sym="minimum-font-size" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">8</property>
+            <property sym="checkbox-checked-svg" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="checkbox-svg" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="radiobutton-checked-svg" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="radiobutton-svg" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="user-style-sheet" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="zoom" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+         </group>
+         <group name="toc">
+            <property sym="show" help="" text="@lab_pdfdoc_" datatype="bool" visual="checkbox" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">0</property>
+            <property sym="toc-header-text" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*">pdf_toc_header</property>
+            <property sym="toc-level-indentation" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="toc-text-size-shrink" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+            <property sym="xsl-style-sheet" help="" text="@lab_pdfdoc_" datatype="text" visual="entry" lowlimit="0" highlimit="10" override="no" visible="yes" editable="yes" range="0 100 1" regexp=".*"/>
+         </group>
+      </supergroup>
+      <supergroup name="copyhttp" text="CopyHttp">
+         <property sym="Follow" text="Follow" visible="yes" editable="yes" datatype="bool" visual="button" range="" lowlimit="" highlimit="" regexp="" procname="" procargs="" help="" override="no" audit="" eus="">1</property>
+         <property sym="NoPics" text="NoPics" visible="yes" editable="yes" datatype="bool" visual="button" range="" lowlimit="" highlimit="" regexp="" procname="" procargs="" help="" override="no" audit="" eus="">0</property>
+         <property sym="Noname" text="Noname" visible="yes" editable="yes" datatype="bool" visual="button" range="" lowlimit="" highlimit="" regexp="" procname="" procargs="" help="" override="no" audit="" eus="">1</property>
+         <property sym="SuperimposeCSS" text="SuperimposeCSS" visible="yes" editable="yes" datatype="bool" visual="button" range="" lowlimit="" highlimit="" regexp="" procname="" procargs="" help="" override="no" audit="" eus="">1</property>
+         <property sym="SuperimposeIMG" text="SuperimposeIMG" visible="yes" editable="yes" datatype="bool" visual="button" range="" lowlimit="" highlimit="" regexp="" procname="" procargs="" help="" override="no" audit="" eus="">1</property>
+         <property sym="Numbering" text="Numbering" visible="yes" editable="yes" datatype="bool" visual="button" range="" lowlimit="" highlimit="" regexp="" procname="" procargs="" help="" override="no" audit="" eus="">1</property>
+      </supergroup>
+   </area>
+</configuration>

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+
+<html lang="en">
+   <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>#[DocTitle]#</title>
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/screen.css?v=20261025"      type="text/css" media="screen">
+      <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/print.css?v=20261025"       type="text/css" media="print">
+      <link rel="icon" href="../../wikipage/#[ThisTemplate]#/skin/icon.ico"                 type="image/x-icon">
+
+   #[GetProcessingInfo -format meta]#
+      <meta name="keywords"       content="#[Keywords]#">
+      <meta name="title"          content="#[DocTitle]#">
+      <meta name="description"    content="#[DocTitle]#">
+      <meta name="templatehints"  content="">
+
+      <!-- jQuery start -->
+      <script src="/public/js/jquery/jquery.js"></script>
+      <script src="/public/js/jquery/jquery-ui.js"></script>
+      <script>$(function(){ $(".datepicker").datepicker({dateFormat:'yy-mm-dd', firstDay:1, changeMonth:true, changeYear:true, yearRange:'c-100:c+10'}); });</script>
+      <link rel="stylesheet"    href="/public/js/jquery/css/jquery-ui.css"      type="text/css" media="screen">
+
+      <!-- picture gallery -->
+      <script src="/public/js/slippry/slippry.min.js"></script>
+      <link href="/public/js/slippry/slippry.css" rel="stylesheet">
+
+      <!-- chosen select box -->
+      <link href="/public/js/chosen/chosen.css" rel="stylesheet">
+      <!-- jQuery end -->
+
+      <script src="/public/js/videt/wiki_helpers.js"></script>
+
+      <style>
+         body.layout-share main { grid-template-columns: 1fr; }
+         .share-badge { display:inline-block; font-size:0.75em; color:#888; border:1px solid #ccc; border-radius:3px; padding:0.1em 0.4em; margin-left:1em; vertical-align:middle; }
+      </style>
+      #[StyleControl]#
+   </head>
+   <body class="layout-share">
+      <header>
+         <img class="logo" src="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/logo.svg" alt="logo">
+         <span class="site-title">__PORTAL_TITLE__<span class="share-badge">Share link</span></span>
+      </header>
+
+      <main>
+         <section class="content">
+            <div class="printable">
+               #[SessionMessage]#
+               #[Content]#
+            </div>
+         </section>
+      </main>
+
+      <footer class="footer">
+         <div class="footer-left">
+            <span class="footer-text">#[ThisDocName]#</span>
+            #[PDFButton]#
+         </div>
+         <div class="footer-center">
+            <a href="#[URLBase]#/public/#[Lang]#/pages/site/impressum.html">Legal notice</a>
+            <a href="#[URLBase]#/public/#[Lang]#/pages/site/haftungsausschluss.html">Disclaimer</a>
+            <a href="#[URLBase]#/public/#[Lang]#/pages/site/datenschutz.html">Privacy</a>
+         </div>
+         <div class="footer-right">
+            <span>#[Copyright]#</span>
+         </div>
+      </footer>
+
+      <script src="/public/js/chosen/chosen.jquery.js"></script>
+      <script>$(".chosen-select").chosen({width: "100%",search_contains:true});</script>
+      <script>$(".chosen-select-multi").chosen({width: "100%",search_contains:true});</script>
+
+      <script>
+         var elements = document.getElementsByClassName("helpbutton");
+         var myFunction = function() {
+             var attribute = this.getAttribute("data-helptext");
+             alert(attribute);
+         };
+
+         for (var i = 0; i < elements.length; i++) {
+             elements[i].addEventListener('click', myFunction, false);
+         }
+
+         function unfold(vclass) {
+            var vnodes = document.getElementsByClassName(vclass);
+            var i;
+            for (i = 0; i < vnodes.length; i++) {
+               vnodes[i].style.display = (vnodes[i].style.display=='block'?'none':'block')   }
+         }
+      </script>
+
+      #[Formvalidator]#
+   </body>
+</html>

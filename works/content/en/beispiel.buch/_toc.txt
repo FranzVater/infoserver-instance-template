@@ -1,0 +1,8 @@
+title: Sample book
+descr: A book made of several pages
+publisher: __PORTAL_TITLE__
+
+Introduction
+  beispiel.buch/kapitel_1.html | What is a book?
+Editing
+  beispiel.buch/kapitel_2.html | Creating and ordering chapters

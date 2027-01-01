@@ -45,6 +45,34 @@ SELECT pg_temp.add_doc('works/de/beispiel.index',     'Beispiele',            'i
 SELECT pg_temp.add_doc('works/de/beispiel.infoseite', 'Beispiel: Infoseite',  'info', 2, 2005000, 2005000, 2005000, 2005000, NULL, 'pt_wiki_1', 'skin.site');
 SELECT pg_temp.add_doc('works/de/beispiel.buch',      'Beispielbuch',         'info', 2, 2005000, NULL, 2005000, 2005000, NULL, 'pt_book_1', 'skin.site');
 
+-- Englischer Zweig (works/content/en): dieselben Einträge wie für de, auch die Docs aus
+-- seed.sql, mit gleichen Rechten. Titel ohne Übersetzung bleiben deutsch.
+INSERT INTO is_docs (path, keywords, title, contribute, upload, owner, status, doctype, publisher, audience,
+                     istemplate, uuid, observer, searchable, pagetemplate, skin, subdocs, tags)
+SELECT replace(d.path, '/de/', '/en/'), d.keywords, COALESCE(t.title, d.title), d.contribute, d.upload, d.owner,
+       d.status, d.doctype, d.publisher, d.audience, d.istemplate, gen_random_uuid()::text, d.observer,
+       d.searchable, d.pagetemplate, d.skin, d.subdocs, d.tags
+FROM is_docs d
+LEFT JOIN (VALUES
+   ('site',               'Portal pages'),
+   ('skin.site',          'Default skin'),
+   ('portal.issues',      'Cases'),
+   ('portal.minutes',     'Minutes'),
+   ('portal.threads',     'Discussions'),
+   ('portal.todos',       'My tasks'),
+   ('portal.todos.edit',  'Edit task'),
+   ('site.mailtemplates', 'Mail templates'),
+   ('site.pdftemplates',  'PDF templates'),
+   ('template.group',     'Group page - template'),
+   ('template.userpage',  'User page - template'),
+   ('template.info',      'Info page - template'),
+   ('beispiel.index',     'Examples'),
+   ('beispiel.infoseite', 'Example: info page'),
+   ('beispiel.buch',      'Sample book')
+) AS t(doc, title) ON t.doc = split_part(d.path, '/', 3)
+WHERE (d.path LIKE 'works/de/%' OR d.path LIKE 'public/de/%')
+  AND NOT EXISTS (SELECT 1 FROM is_docs e WHERE e.path = replace(d.path, '/de/', '/en/'));
+
 -- Beispielgruppe; Mitglieder, Gruppenseite, Diskussion, Protokoll und Comlog legt
 -- tools/create_examples.js an
 INSERT INTO is_usergroups (ugid, name, descr, nickname, uuid)

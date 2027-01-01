@@ -8,3 +8,5 @@ tmp/
 # Hochgeladene Dateien und Cloud-Ordner
 works/content/de/*/files/
 works/content/de/*/cloud/
+works/content/en/*/files/
+works/content/en/*/cloud/

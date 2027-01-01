@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+
+<html>
+   <head>
+      <meta charset="UTF-8">
+      <title>#[DocTitle]#</title>
+      
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <link rel="icon" href="../../wikipage/#[ThisTemplate]#/skin/favicon.png" type="image/png" sizes="64x64">
+      <link rel="apple-touch-icon" href="../../wikipage/#[ThisTemplate]#/skin/apple-touch-icon.png">
+      #[GetProcessingInfo -format meta]#
+      #[WikiEditorHeadScripts]#
+      #[WikiEditorHeadStyles]#
+
+      #[StyleControl]#
+   </head>
+
+   <body>
+      <div class="container">
+         <div class="editor-docfiles-panel">
+            #[DocFiles]#
+         </div>
+         <div class="editor-form-area">
+            #[WikiEditorBegin]##[Content]##[WikiEditorEnd]#
+         </div>
+      </div>
+
+      #[WikiEditorBodyScript]#
+
+   </body>
+</html>
+

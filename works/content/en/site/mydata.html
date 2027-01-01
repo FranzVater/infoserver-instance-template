@@ -1,0 +1,23 @@
+<h3>Welcome #[NickName]#</h3>
+
+#[UserPage -textnew "Create private start page" -textexists "To my private start page"]#
+
+<h4>Personal data</h4>
+
+#[PersonalData]#
+
+<div class="navtile_row">
+   #[NavTile -href "/coop/works/$(lang)/wikipage/portal.user/edit.html" -text "Edit<br>data" -color green]#
+   #[NavTile -href "/coop/works/$(lang)/wikipage/portal.user/newpassword.html" -text "Change<br>password" -color green]#
+</div>
+
+<h4>Group memberships</h4>
+
+#[MyGroups]#
+
+<h4>Privileges</h4>
+
+#[MyPrivileges]#
+
+#[NavigationItems>NavigationDynamic -href_1 "myportal.html" -text_1 "Back to <br>'My portal'" -color_1 cyan]#
+
