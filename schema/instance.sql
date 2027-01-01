@@ -83,6 +83,7 @@ SELECT setval('is_usergroups_ugid_seq', GREATEST((SELECT max(ugid) FROM is_userg
 -- Englische Titel der Verwaltungsseiten (stehen dort als Überschrift)
 UPDATE infoserver.is_docs SET title = 'Backup' WHERE path = 'works/en/portal.admin.backup';
 UPDATE infoserver.is_docs SET title = 'Books' WHERE path = 'works/en/portal.admin.books';
+UPDATE infoserver.is_docs SET title = 'Page properties' WHERE path = 'works/en/portal.page.properties';
 UPDATE infoserver.is_docs SET title = 'Outgoing mail' WHERE path = 'works/en/portal.admin.mail';
 UPDATE infoserver.is_docs SET title = 'Comlog' WHERE path = 'works/en/portal.admin.comlogs';
 UPDATE infoserver.is_docs SET title = 'Configuration' WHERE path = 'works/en/portal.admin.config';

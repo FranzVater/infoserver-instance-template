@@ -42,6 +42,9 @@
    --content-width: auto; /* center column: auto = flexible, eg. 600px = fixed width */
    --gap: 0;
 }
+/* rechte Spalte nur, wenn die Seite etwas hineingestellt hat */
+main:has(> .side > *) { --right-width: 350px; }
+.side:not(:has(*))    { display: none; }
       </style>
       <header>
          <img class="logo" src="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/logo.png" alt="logo">
@@ -67,6 +70,10 @@
             #[Content]#
          </section>
 
+         <aside class="side">
+            #[Sidekicks]#
+            #[Sidenotes]#
+         </aside>
       </main>
 
       <footer class="footer">
