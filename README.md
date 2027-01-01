@@ -100,8 +100,24 @@ secrets; the prepared `.gitignore` of the instance keeps them out of version con
 | `tools/create_examples.js` | Example group page, discussion, minutes and communication log |
 | `instance.gitignore`, `modules.json.example` | Become `.gitignore` and `modules.json` of the instance |
 
-Each page under `works/content/de/` has its English counterpart under `works/content/en/`; change
-both when you change one.
+### Languages
+
+The paths in the table name the German pages. Each page under `works/content/de/` has its English
+counterpart under `works/content/en/`; change both when you change one.
+
+Further languages can be added, with the two-letter code as folder name (here `fr`):
+
+1. **Pages:** copy `works/content/de/` to `works/content/fr/` with `cp -a` (keeps the links to
+   infoserver-base) and translate the pages and the skin.
+2. **Database:** register the pages in `is_docs` as `works/fr/…`; `schema/instance.sql` shows how this
+   is done for `en`.
+3. **Texts:** add the entries for `fr` to the table `is_texts` and restart the server. Missing texts
+   appear in German.
+4. **Apache:** add the proxy rules for `/fr/` next to those for `/en/` (`setup/apache.conf.template`,
+   or the configuration of a running server).
+
+For new instances, also extend `new_instance.sh`, which links the shared docs of infoserver-base for
+`de` and `en` only. The language switcher in the header picks up a new language by itself.
 
 ## Examples
 
