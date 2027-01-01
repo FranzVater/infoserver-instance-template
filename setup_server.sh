@@ -5,8 +5,7 @@
 # Läuft als root auf dem neuen Server (Ubuntu 26.04), z.B. direkt aus dem Repo:
 #   curl -fsSLO https://raw.githubusercontent.com/FranzVater/infoserver-instance-template/main/setup_server.sh
 #   bash setup_server.sh --domain portal.example.org --title "Mein Portal" \
-#        --email admin@example.org --first Ada --last Admin \
-#        --pubkey "ssh-ed25519 AAAA... betreiber"
+#        --email admin@example.org --first Ada --last Admin
 #
 # Pflicht:
 #   --domain <name>     Domain des Portals; ihr DNS-Eintrag muss schon auf diesen Server zeigen
@@ -17,7 +16,8 @@
 # Optional:
 #   --admin <login>     Login des Admin-Kontos (Standard: admin)
 #   --instance <name>   Name von Instanzverzeichnis und Datenbank (Standard: portal)
-#   --pubkey <schlüssel|datei>  öffentlicher SSH-Schlüssel des Betreibers für root
+#   --pubkey <schlüssel|datei>  öffentlicher SSH-Schlüssel, der zusätzlich für root eingetragen wird;
+#                       unnötig, wenn man schon mit dem eigenen Schlüssel angemeldet ist
 #   --timezone <zone>   Standard: Europe/Berlin
 #   --no-examples       ohne Beispielinhalte
 #   --staging           Testzertifikat von Let's Encrypt (Browser warnt; schont das Ausstellungs-Limit)
@@ -58,7 +58,7 @@ while [ $# -gt 0 ]; do
       --no-examples) EXAMPLES=0; shift ;;
       --staging)     STAGING=1;  shift ;;
       --no-firewall) FIREWALL=0; shift ;;
-      -h|--help)     sed -n '2,33p' "$0"; exit 0 ;;
+      -h|--help)     sed -n '2,/^set /{/^#/p}' "$0"; exit 0 ;;
       *) die "unbekannte Option: $1" ;;
    esac
 done

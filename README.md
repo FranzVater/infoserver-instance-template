@@ -45,8 +45,12 @@ own, `<ip-with-dashes>.sslip.io` works), then run as root on that server:
 ```sh
 curl -fsSLO https://raw.githubusercontent.com/FranzVater/infoserver-instance-template/main/setup_server.sh
 bash setup_server.sh --domain portal.example.org --title "My Portal" --email admin@example.org \
-     --first Ada --last Admin --pubkey "ssh-ed25519 AAAA... operator"
+     --first Ada --last Admin
 ```
+
+`--pubkey "ssh-ed25519 AAAA... operator"` is optional: it adds that key to root's `authorized_keys`. You
+do not need it if you are already logged in with your own key; use it after a password login, with
+cloud-init, or to give a second person root access.
 
 It ends with a status report and the generated admin password (also in `/root/infoserver-setup.txt`;
 change it after the first login and delete the file). The log is `/var/log/infoserver-setup.log`. It can
