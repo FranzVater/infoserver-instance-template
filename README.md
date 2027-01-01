@@ -44,7 +44,16 @@ cloud-init, or to give a second person root access.
 
 It ends with a status report and the generated admin password (also in `/root/infoserver-setup.txt`;
 change it after the first login and delete the file). The log is `/var/log/infoserver-setup.log`. It can
-be run again after an abort. Modules and the mail server are not set up; see `--help` for all options.
+be run again after an abort. Modules are not set up; see `--help` for all options.
+
+**Mail** (needed for "forgot password"): add `--smtp-server smtp.example.org --smtp-user portal@example.org`;
+the script asks for the password and sends a test mail. Running the script again with these options
+changes the settings later.
+
+**Backup:** a daily timer saves the database and the instance directory to `/var/backups/infoserver`
+(14 days). That is on the same server: set `REMOTE` in `/etc/infoserver/backup.conf` to an rclone target
+(`rclone config` as root) for a copy elsewhere. Run `infoserver-backup` for an immediate backup and
+`infoserver-restore /var/backups/infoserver/<timestamp>` to go back; the previous state is kept.
 
 ## Alternative: install by hand on an existing server
 

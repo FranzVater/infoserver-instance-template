@@ -22,6 +22,13 @@
 #   --no-examples       ohne Beispielinhalte
 #   --staging           Testzertifikat von Let's Encrypt (Browser warnt; schont das Ausstellungs-Limit)
 #   --no-firewall       ufw nicht einrichten
+# Mailversand (ohne ihn funktioniert u.a. "Passwort vergessen" nicht):
+#   --smtp-server <name>  SMTP-Server; am Ende geht eine Testmail an --email
+#   --smtp-port <port>    587 (STARTTLS, Standard) oder 465
+#   --smtp-user <login>   Anmeldename; das Passwort wird abgefragt oder steht in SMTP_PASSWORD
+#                         bzw. in der Datei --smtp-password-file
+#   --smtp-from <adresse> Absender (Standard: der Anmeldename, wenn er eine Adresse ist, sonst portal@<domain>)
+# Sicherung: täglich Datenbank und Instanz nach /var/backups/infoserver (siehe infoserver-backup).
 #
 # Nach einem Abbruch kann das Skript erneut aufgerufen werden; fertige Schritte werden übersprungen.
 # Das Admin-Passwort und der Status stehen am Ende in der Ausgabe und in /root/infoserver-setup.txt.
@@ -40,6 +47,7 @@ RESULT=/root/infoserver-setup.txt
 
 DOMAIN="" TITLE="" EMAIL="" FIRST="" LAST="" ADMIN=admin NAME=portal PUBKEY="" TZONE=Europe/Berlin
 EXAMPLES=1 STAGING=0 FIREWALL=1
+SMTP_SERVER="" SMTP_PORT=587 SMTP_USER="" SMTP_FROM="" SMTP_PWFILE=""
 
 die()  { echo "Fehler: $*" >&2; exit 1; }
 step() { echo; echo "== $*"; }
@@ -58,6 +66,11 @@ while [ $# -gt 0 ]; do
       --no-examples) EXAMPLES=0; shift ;;
       --staging)     STAGING=1;  shift ;;
       --no-firewall) FIREWALL=0; shift ;;
+      --smtp-server) SMTP_SERVER="${2:?}"; shift 2 ;;
+      --smtp-port)   SMTP_PORT="${2:?}";   shift 2 ;;
+      --smtp-user)   SMTP_USER="${2:?}";   shift 2 ;;
+      --smtp-from)   SMTP_FROM="${2:?}";   shift 2 ;;
+      --smtp-password-file) SMTP_PWFILE="${2:?}"; shift 2 ;;
       -h|--help)     sed -n '2,/^set /{/^#/p}' "$0"; exit 0 ;;
       *) die "unbekannte Option: $1" ;;
    esac
@@ -77,6 +90,23 @@ done
 [[ "$NAME" =~ ^[a-z][a-z0-9_]*$ ]] || die "ungültiger Instanzname: $NAME (Kleinbuchstaben, Ziffern, _)"
 [[ "$ADMIN" =~ ^[A-Za-z0-9._-]+$ ]] || die "ungültiger Login: $ADMIN"
 INST="$BASE/$NAME"
+
+SMTP_PASSWORD="${SMTP_PASSWORD:-}"
+if [ -n "$SMTP_SERVER" ]; then
+   [[ "$SMTP_SERVER" =~ ^[A-Za-z0-9.-]+$ ]] || die "ungültiger SMTP-Server: $SMTP_SERVER"
+   [[ "$SMTP_PORT" =~ ^[0-9]+$ ]] || die "ungültiger SMTP-Port: $SMTP_PORT"
+   if [ -z "$SMTP_FROM" ]; then
+      case "$SMTP_USER" in *@*) SMTP_FROM="$SMTP_USER" ;; *) SMTP_FROM="portal@$DOMAIN" ;; esac
+   fi
+   [ -z "$SMTP_PWFILE" ] || SMTP_PASSWORD="$(head -n1 "$SMTP_PWFILE")"
+   if [ -n "$SMTP_USER" ] && [ -z "$SMTP_PASSWORD" ]; then
+      [ -t 0 ] || die "SMTP-Passwort fehlt (SMTP_PASSWORD oder --smtp-password-file)."
+      read -rsp "Passwort für $SMTP_USER auf $SMTP_SERVER: " SMTP_PASSWORD; echo
+   fi
+   case "$SMTP_USER$SMTP_FROM$SMTP_PASSWORD" in *$'\n'*) die "SMTP-Angaben dürfen keine Zeilenumbrüche enthalten." ;; esac
+elif [ -n "$SMTP_USER$SMTP_FROM$SMTP_PWFILE" ]; then
+   die "--smtp-server fehlt."
+fi
 
 if [ -n "$PUBKEY" ]; then
    [ -f "$PUBKEY" ] && PUBKEY="$(cat "$PUBKEY")"
@@ -168,6 +198,22 @@ else
    (umask 077; printf 'Portal:   https://%s/\nLogin:    %s\nPasswort: %s\n' "$DOMAIN" "$ADMIN" "$ADMIN_PW" > "$RESULT")
 fi
 
+# ── Mailserver ──────────────────────────────────────────────────────────────
+if [ -n "$SMTP_SERVER" ]; then
+   step "Mailserver eintragen"
+   # Abschnitt [MailServer] ersetzen; Werte gehen über die Umgebung, nicht über die Befehlszeile
+   S="$SMTP_SERVER" P="$SMTP_PORT" U="$SMTP_USER" W="$SMTP_PASSWORD" F="$SMTP_FROM" \
+   python3 -I - "$INST/siteadmin/config/server.ini" <<'EOF'
+import os, re, sys
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+e = os.environ
+block = f"[MailServer]\nservers={e['S']}\nports={e['P']}\nusername={e['U']}\npassword={e['W']}\nfrom={e['F']}\n\n"
+s, n = re.subn(r'(?ms)^\[MailServer\]\n.*?(?=^\[|\Z)', lambda m: block, s)
+open(p, 'w', encoding='utf-8').write(s if n else s.rstrip('\n') + '\n\n' + block)
+EOF
+fi
+
 # ── 5. Dienste ──────────────────────────────────────────────────────────────
 step "systemd-Dienste"
 echo "INSTANCE_DIR=$INST" > "$BASE/infoserver-node/instance.conf"
@@ -220,8 +266,46 @@ Persistent=true
 [Install]
 WantedBy=timers.target
 EOF
+# Sicherung: die Skripte gehören root, damit der Benutzer portal nicht ändern kann, was root ausführt
+install -m 755 "$TEMPLATE/setup/backup.sh"  /usr/local/sbin/infoserver-backup
+install -m 755 "$TEMPLATE/setup/restore.sh" /usr/local/sbin/infoserver-restore
+install -d -m 755 /etc/infoserver
+if [ ! -e /etc/infoserver/backup.conf ]; then    # vorhandene Einstellungen (REMOTE) behalten
+   cat > /etc/infoserver/backup.conf <<EOF
+INSTANCE_DIR=$INST
+DB=$NAME
+BACKUP_DIR=/var/backups/infoserver
+KEEP_DAYS=14
+# rclone-Ziel für eine Kopie außerhalb des Servers (als root mit "rclone config" anlegen)
+REMOTE=
+EOF
+fi
+cat > /etc/systemd/system/infoserver-backup.service <<EOF
+[Unit]
+Description=Infoserver Sicherung (Datenbank und Instanz)
+After=postgresql.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/infoserver-backup
+Nice=10
+IOSchedulingClass=idle
+EOF
+cat > /etc/systemd/system/infoserver-backup.timer <<EOF
+[Unit]
+Description=Infoserver Sicherung täglich
+
+[Timer]
+OnCalendar=*-*-* 02:30
+RandomizedDelaySec=600
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+EOF
 systemctl daemon-reload
-systemctl enable infoserver-node infoserver-crawler.timer
+systemctl enable infoserver-node infoserver-crawler.timer infoserver-backup.timer
+systemctl start infoserver-backup.timer
 systemctl restart infoserver-node
 systemctl start infoserver-crawler.timer
 
@@ -271,6 +355,19 @@ check "Startseite englisch"      page en
 check "Crawler-Timer"            systemctl is-active infoserver-crawler.timer
 check "Crawler-Lauf"             systemctl start infoserver-crawler.service
 check "wkhtmltopdf"              wkhtmltopdf --version
+check "Sicherung"                systemctl start infoserver-backup.service
+check "Sicherungs-Timer"         systemctl is-active infoserver-backup.timer
+testmail() {   # mit dem Mailer und den Einstellungen des Servers
+   cd "$BASE/infoserver-node" && sudo -u "$OS_USER" env INSTANCE_DIR="$INST" TO="$EMAIL" timeout 60 \
+      node --preserve-symlinks --input-type=module -e \
+      'const m = await import("./lib/mailer.js");
+       await m.sendMail({ to: process.env.TO, subject: "Testmail vom neuen Portal", text: "Der Mailversand funktioniert." });
+       process.exit(0);'
+}
+if [ -n "$SMTP_SERVER" ]; then
+   if err="$(testmail 2>&1)"; then echo "  ok      Testmail an $EMAIL abgeschickt"
+   else echo "  FEHLER  Testmail: $(grep -m1 -E 'Error|error' <<< "$err" || tail -n1 <<< "$err")"; ok=0; fi
+fi
 check "Zertifikat erneuerbar"    certbot renew --dry-run --cert-name "$DOMAIN"
 
 echo
@@ -281,5 +378,9 @@ if [ -n "$ADMIN_PW" ]; then
    printf 'Login:    %s\nPasswort: %s\n' "$ADMIN" "$ADMIN_PW" >&3   # nicht ins Protokoll
 fi
 echo "Zugangsdaten auch in $RESULT (nach dem ersten Login ändern und die Datei löschen)."
-echo "Noch von Hand: Impressum, Datenschutz und Kontakt ausfüllen; Mailserver in $INST/siteadmin/config/server.ini."
+echo "Noch von Hand: Impressum, Datenschutz und Kontakt ausfüllen."
+grep -q '^servers=' "$INST/siteadmin/config/server.ini" \
+   || echo "ACHTUNG: Kein Mailserver eingetragen (--smtp-server); \"Passwort vergessen\" funktioniert nicht."
+grep -q '^REMOTE=.' /etc/infoserver/backup.conf \
+   || echo "ACHTUNG: Sicherungen liegen nur auf diesem Server; REMOTE in /etc/infoserver/backup.conf setzen."
 exit $((1 - ok))
