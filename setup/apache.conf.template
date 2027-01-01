@@ -1,0 +1,89 @@
+# Infoserver hinter Apache: Reverse Proxy zu infoserver-node auf 127.0.0.1:3001
+# Erzeugt von setup_server.sh; entspricht manual.admin.infoserver/apache_config_ssl.html.
+
+Header set X-Frame-Options "DENY"
+AllowEncodedSlashes NoDecode
+ProxyPreserveHost On
+
+<VirtualHost *:80>
+   ServerName __DOMAIN__
+   Redirect permanent / https://__DOMAIN__/coop/public/de/pages/site/index.html
+</VirtualHost>
+
+<IfModule mod_ssl.c>
+   <VirtualHost *:443>
+      ServerName __DOMAIN__
+      Header always set Strict-Transport-Security "max-age=15552000"
+
+      # Statische Dateien (Bibliotheken, Bilder, Schriften) direkt aus der Instanz;
+      # die Unterordner sind Symlinks auf infoserver-base bzw. infoserver-node/node_modules
+      Alias /public __INSTANCE_DIR__/works/public
+      <Directory __INSTANCE_DIR__/works/public>
+         Options FollowSymLinks
+         AllowOverride None
+         Require all granted
+      </Directory>
+      <Directory __BASE_DIR__/infoserver-base/works/public>
+         Require all granted
+      </Directory>
+      <Directory __BASE_DIR__/infoserver-node/node_modules/tinymce>
+         Require all granted
+      </Directory>
+
+      ErrorLog ${APACHE_LOG_DIR}/error.log
+      CustomLog ${APACHE_LOG_DIR}/access.log combined
+
+      SSLEngine on
+      SSLProtocol -all +TLSv1.2 +TLSv1.3
+      SSLHonorCipherOrder off
+      SSLCertificateFile    __CERT__
+      SSLCertificateKeyFile __KEY__
+
+      RewriteEngine On
+      RewriteRule "^/$" "/coop/public/de/pages/site/index.html" [L,R]
+
+      ProxyAddHeaders On
+      <Location /node/files/upload>
+         LimitRequestBody 0
+      </Location>
+      ProxyPass        /node                     http://127.0.0.1:3001/node
+      ProxyPassReverse /node                     http://127.0.0.1:3001/node
+      ProxyPass        /coop/works/de/wikipage   http://127.0.0.1:3001/coop/works/de/wikipage
+      ProxyPassReverse /coop/works/de/wikipage   http://127.0.0.1:3001/coop/works/de/wikipage
+      ProxyPass        /coop/works/en/wikipage   http://127.0.0.1:3001/coop/works/en/wikipage
+      ProxyPassReverse /coop/works/en/wikipage   http://127.0.0.1:3001/coop/works/en/wikipage
+      ProxyPass        /coop/public/de/pages     http://127.0.0.1:3001/coop/public/de/pages
+      ProxyPassReverse /coop/public/de/pages     http://127.0.0.1:3001/coop/public/de/pages
+      ProxyPass        /coop/public/en/pages     http://127.0.0.1:3001/coop/public/en/pages
+      ProxyPassReverse /coop/public/en/pages     http://127.0.0.1:3001/coop/public/en/pages
+      ProxyPass        /coop/public/de/wikipage  http://127.0.0.1:3001/coop/public/de/wikipage
+      ProxyPassReverse /coop/public/de/wikipage  http://127.0.0.1:3001/coop/public/de/wikipage
+      ProxyPass        /coop/public/en/wikipage  http://127.0.0.1:3001/coop/public/en/wikipage
+      ProxyPassReverse /coop/public/en/wikipage  http://127.0.0.1:3001/coop/public/en/wikipage
+      ProxyPass        /coop/nc                  http://127.0.0.1:3001/coop/nc
+      ProxyPassReverse /coop/nc                  http://127.0.0.1:3001/coop/nc
+      ProxyPass        /coop/members/de/temp     http://127.0.0.1:3001/coop/members/de/temp
+      ProxyPassReverse /coop/members/de/temp     http://127.0.0.1:3001/coop/members/de/temp
+      ProxyPass        /coop/members/en/temp     http://127.0.0.1:3001/coop/members/en/temp
+      ProxyPassReverse /coop/members/en/temp     http://127.0.0.1:3001/coop/members/en/temp
+      ProxyPass        /ajax                     http://127.0.0.1:3001/ajax
+      ProxyPassReverse /ajax                     http://127.0.0.1:3001/ajax
+      ProxyPass        /s                        http://127.0.0.1:3001/s
+      ProxyPassReverse /s                        http://127.0.0.1:3001/s
+
+      # Seiten, die in einem iframe des Portals erscheinen
+      <Location /coop/works/de/wikipage/portal.todos.edit>
+         Header set X-Frame-Options "SAMEORIGIN"
+      </Location>
+      <Location /coop/works/en/wikipage/portal.todos.edit>
+         Header set X-Frame-Options "SAMEORIGIN"
+      </Location>
+      <Location /public/js/videt/todo_saved.html>
+         Header set X-Frame-Options "SAMEORIGIN"
+      </Location>
+      <Location /public>
+         ProxyPass !
+         Require all granted
+      </Location>
+   </VirtualHost>
+</IfModule>

@@ -35,6 +35,23 @@ Missing options are asked for. The script needs `psql`, `openssl`, `python3`, No
 rights for the `postgres` user (it creates the database user and the database). It prints the
 remaining manual steps at the end: imprint and privacy pages, mail server, systemd service and Apache.
 
+## A fresh server in one step
+
+`setup_server.sh` turns a freshly installed Ubuntu 26.04 server (amd64) into a running portal: packages,
+PostgreSQL, the repositories, an instance, the systemd service and crawler timer, firewall, Let's Encrypt
+certificate and Apache. Point the DNS entry of the domain at the server first (without a domain of your
+own, `<ip-with-dashes>.sslip.io` works), then run as root on that server:
+
+```sh
+curl -fsSLO https://raw.githubusercontent.com/FranzVater/infoserver-instance-template/main/setup_server.sh
+bash setup_server.sh --domain portal.example.org --title "My Portal" --email admin@example.org \
+     --first Ada --last Admin --pubkey "ssh-ed25519 AAAA... operator"
+```
+
+It ends with a status report and the generated admin password (also in `/root/infoserver-setup.txt`;
+change it after the first login and delete the file). The log is `/var/log/infoserver-setup.log`. It can
+be run again after an abort. Modules and the mail server are not set up; see `--help` for all options.
+
 ## What `new_instance.sh` does
 
 1. Copies `works/content/` (pages, skin) and `siteadmin/config/docs.xml` into the new directory and
