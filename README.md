@@ -105,15 +105,15 @@ secrets; the prepared `.gitignore` of the instance keeps them out of version con
 The paths in the table name the German pages. Each page under `works/content/de/` has its English
 counterpart under `works/content/en/`; change both when you change one.
 
-Further languages can be added, with the two-letter code as folder name (here `fr`):
+Further languages can be added, with the two-letter code as folder name (here `es` for Spanish):
 
-1. **Pages:** copy `works/content/de/` to `works/content/fr/` with `cp -a` (keeps the links to
+1. **Pages:** copy `works/content/de/` to `works/content/es/` with `cp -a` (keeps the links to
    infoserver-base) and translate the pages and the skin.
-2. **Database:** register the pages in `is_docs` as `works/fr/…`; `schema/instance.sql` shows how this
+2. **Database:** register the pages in `is_docs` as `works/es/…`; `schema/instance.sql` shows how this
    is done for `en`.
-3. **Texts:** add the entries for `fr` to the table `is_texts` and restart the server. Missing texts
+3. **Texts:** add the entries for `es` to the table `is_texts` and restart the server. Missing texts
    appear in German.
-4. **Apache:** add the proxy rules for `/fr/` next to those for `/en/` (`setup/apache.conf.template`,
+4. **Apache:** add the proxy rules for `/es/` next to those for `/en/` (`setup/apache.conf.template`,
    or the configuration of a running server).
 
 For new instances, also extend `new_instance.sh`, which links the shared docs of infoserver-base for
