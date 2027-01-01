@@ -30,9 +30,9 @@
 
 <body>
    <header>
-      <img class="logo" src="/coop/works/de/wikipage/skin.site/skin/logo.png" alt="logo">
+      <img class="logo" src="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/logo.png" alt="logo">
       <span class="site-title">__PORTAL_TITLE__</span>
-      <form class="search-form" action="#[URLBase]#/works/de/wikipage/portal.suche/_wiki.html" method="get">
+      <form class="search-form" action="#[URLBase]#/works/#[Lang]#/wikipage/portal.suche/_wiki.html" method="get">
          <label for="searchfor">Suche:</label>
          <input type="text" id="searchfor" name="q">
       </form>
@@ -65,9 +65,9 @@
          #[PageFunctions]#
       </div>
       <div class="footer-center">
-         <a href="#[URLBase]#/public/de/pages/site/impressum.html">Impressum</a>
-         <a href="#[URLBase]#/public/de/pages/site/haftungsausschluss.html">Haftungsausschluss</a>
-         <a href="#[URLBase]#/public/de/pages/site/datenschutz.html">Datenschutz</a>
+         <a href="#[URLBase]#/public/#[Lang]#/pages/site/impressum.html">Impressum</a>
+         <a href="#[URLBase]#/public/#[Lang]#/pages/site/haftungsausschluss.html">Haftungsausschluss</a>
+         <a href="#[URLBase]#/public/#[Lang]#/pages/site/datenschutz.html">Datenschutz</a>
       </div>
       <div class="footer-right">
          <span>#[Copyright]#</span>
@@ -158,7 +158,7 @@ function tinyConfig(extra) {
     height:      320,
     skin:        'oxide',
     content_css: ['/public/js/tinymce/skins/content/default/content.min.css',
-                  '/coop/works/de/wikipage/skin.site/skin/threads.css']
+                  '#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/threads.css']
   }, extra || {});
 }
 

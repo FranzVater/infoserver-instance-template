@@ -6,13 +6,13 @@
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>#[DocTitle]#</title>
       <!-- skin.site: body-grid, header/footer flex, CSS variables -->
-      <link rel="stylesheet"    href="/coop/works/de/wikipage/skin.site/skin/screen.css?v=20261025"      type="text/css" media="screen">
-      <link rel="stylesheet"    href="/coop/works/de/wikipage/skin.site/skin/print.css?v=20261025"       type="text/css" media="print">
+      <link rel="stylesheet"    href="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/screen.css?v=20261025"      type="text/css" media="screen">
+      <link rel="stylesheet"    href="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/print.css?v=20261025"       type="text/css" media="print">
       <!-- usermanual overrides: typography, heading colours -->
       <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/book_manual.css"          type="text/css" media="screen">
       <link rel="stylesheet"    href="../../wikipage/#[ThisTemplate]#/skin/book_manual_print.css"    type="text/css" media="print">
-      <link rel="icon" href="/coop/works/de/wikipage/skin.site/skin/favicon.png" type="image/png" sizes="64x64">
-      <link rel="apple-touch-icon" href="/coop/works/de/wikipage/skin.site/skin/apple-touch-icon.png">
+      <link rel="icon" href="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/favicon.png" type="image/png" sizes="64x64">
+      <link rel="apple-touch-icon" href="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/apple-touch-icon.png">
 
    #[GetProcessingInfo -format meta]#
       <meta name="keywords"       content="#[Keywords]#">
@@ -72,10 +72,10 @@
 
    <body class="layout-wiki">
       <header>
-         <img class="logo" src="/coop/works/de/wikipage/skin.site/skin/logo.png" alt="logo">
+         <img class="logo" src="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/logo.png" alt="logo">
          <span class="site-title">__PORTAL_TITLE__</span>
 
-         <form class="search-form" action="#[URLBase]#/works/de/wikipage/portal.suche/_wiki.html" method="get">
+         <form class="search-form" action="#[URLBase]#/works/#[Lang]#/wikipage/portal.suche/_wiki.html" method="get">
             <label for="searchfor">Suche:</label>
             <input type="text" id="searchfor" name="q">
          </form>

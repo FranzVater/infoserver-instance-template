@@ -40,10 +40,10 @@
 
 <body>
       <header>
-         <img class="logo" src="/coop/works/de/wikipage/skin.site/skin/logo.png" alt="logo">
+         <img class="logo" src="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/logo.png" alt="logo">
          <span class="site-title">__PORTAL_TITLE__</span>
       
-         <form class="search-form" action="#[URLBase]#/works/de/wikipage/portal.suche/_wiki.html" method="get">
+         <form class="search-form" action="#[URLBase]#/works/#[Lang]#/wikipage/portal.suche/_wiki.html" method="get">
             <label for="searchfor">Suche:</label>
             <input type="text" id="searchfor" name="q">
          </form>
@@ -78,9 +78,9 @@
             #[PageFunctions]#
          </div>
          <div class="footer-center">
-            <a href="#[URLBase]#/public/de/pages/site/impressum.html">Impressum</a>
-            <a href="#[URLBase]#/public/de/pages/site/haftungsausschluss.html">Haftungsausschluss</a>
-            <a href="#[URLBase]#/public/de/pages/site/datenschutz.html">Datenschutz</a>
+            <a href="#[URLBase]#/public/#[Lang]#/pages/site/impressum.html">Impressum</a>
+            <a href="#[URLBase]#/public/#[Lang]#/pages/site/haftungsausschluss.html">Haftungsausschluss</a>
+            <a href="#[URLBase]#/public/#[Lang]#/pages/site/datenschutz.html">Datenschutz</a>
          </div>
          <div class="footer-right">
             <span>#[Copyright]#</span>
@@ -158,8 +158,8 @@ function tinyConfig(extra) {
     height:       220,
     skin:         'oxide',
     content_css:  ['/public/js/tinymce/skins/content/default/content.min.css',
-                   '/coop/works/de/wikipage/skin.site/skin/minutes.css',
-                   '/coop/works/de/wikipage/skin.site/fonts/font-sourcesanspro.css'],
+                   '#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/minutes.css',
+                   '#[URLBase]#/works/#[Lang]#/wikipage/skin.site/fonts/font-sourcesanspro.css'],
     // ── EDITOR-STYLES (Bearbeitungsmodus) ────────────────────────────────
     // CSS-Variablen stehen im TinyMCE-iframe nicht zur Verfügung, daher
     // werden Schrift und Abstände hier explizit gesetzt.
@@ -648,7 +648,7 @@ function refreshSummaries() {
       var prioName  = listName('todoPriorities', String(t.priority||''));
       var taskCell  = esc(t.task||'') + (prioName ? ' <span style="font-size:0.625rem;color:var(--gold)">'+esc(prioName)+'</span>' : '');
       var viewLink  = (!locked && t.uuid)
-        ? '<a href="/coop/works/de/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'&backto='+encodeURIComponent(window.location.href)+'" title="Vollansicht">⊞</a>'
+        ? '<a href="#[URLBase]#/works/#[Lang]#/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'&backto='+encodeURIComponent(window.location.href)+'" title="Vollansicht">⊞</a>'
         : '';
       var personDisplay = t.person && !/^\d+$/.test(t.person)
         ? t.person
@@ -965,7 +965,7 @@ function relRowHtml(type, relListKey, name, rel) {
 
 // ── ToDo-Zeile ────────────────────────────────────────────────────
 // ⊞ bei einem noch nicht gespeicherten ToDo: speichert erst und öffnet dann das volle Formular
-var TODO_EDIT_URL     = '/coop/works/de/wikipage/portal.todos.edit/_wiki.html';
+var TODO_EDIT_URL     = '#[URLBase]#/works/#[Lang]#/wikipage/portal.todos.edit/_wiki.html';
 var TODO_FULL_NEW_BTN = '<button type="button" class="todo-view-btn todo-full-new" style="background:transparent;border:none;cursor:pointer;padding:2px 4px;color:inherit" title="Speichern und vollständig bearbeiten">⊞</button>';
 
 function todoRowHtml(t) {
@@ -1005,7 +1005,7 @@ function todoRowHtml(t) {
     '<select class="tprio" id="'+prioId+'" title="Priorität">'+prioOpts+'</select>' +
     '<select class="tstate" id="'+stateId+'" title="Status">'+stateOpts+'</select>' +
     '<input type="date" class="td" value="'+esc(t.due||'')+'" style="flex:0 0 148px;font-family:var(--code-font-family);font-size:0.6875rem">' +
-    (t.uuid ? '<a class="todo-view-btn" href="/coop/works/de/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'" title="Vollständig bearbeiten">⊞</a>' : TODO_FULL_NEW_BTN) +
+    (t.uuid ? '<a class="todo-view-btn" href="#[URLBase]#/works/#[Lang]#/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'" title="Vollständig bearbeiten">⊞</a>' : TODO_FULL_NEW_BTN) +
     '<button class="rrem" type="button">×</button></div>';
 }
 

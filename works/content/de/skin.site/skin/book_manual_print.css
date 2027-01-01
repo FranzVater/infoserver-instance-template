@@ -323,7 +323,7 @@ a img
    padding-left: 6px;
    padding-right: 6px;
    border: 1px solid blue;
-/*   background-image: url(/coop/works/de/wikipage/skin.site/skin/icons/arrow-right.svg); background-size: 18px; background-position: 2px center;
+/*   background-image: url(../../skin.site/skin/icons/arrow-right.svg); background-size: 18px; background-position: 2px center;
    background-repeat: no-repeat; 
 */   
 }
@@ -334,7 +334,7 @@ a img
    padding-left: 6px;
    padding-right: 6px;
    border: 1px solid blue;
-/*   background-image: url(/coop/works/de/wikipage/skin.site/skin/icons/arrow-right.svg); background-size: 18px; background-position: 2px center;
+/*   background-image: url(../../skin.site/skin/icons/arrow-right.svg); background-size: 18px; background-position: 2px center;
    background-repeat: no-repeat; 
 */   
 }
@@ -433,7 +433,7 @@ div
 
 .upnavigation
 {
-   background-image: url(/coop/works/de/wikipage/skin.site/skin/icons/arrow-up.svg); background-size: 18px; background-position: 2px center;
+   background-image: url(../../skin.site/skin/icons/arrow-up.svg); background-size: 18px; background-position: 2px center;
    background-repeat: no-repeat; 
    padding-left: 26px;
 }
@@ -441,21 +441,21 @@ div
 
 .downnavigation
 {
-   background-image: url(/coop/works/de/wikipage/skin.site/skin/icons/arrow-down-right.svg); background-size: 18px; background-position: 2px center;
+   background-image: url(../../skin.site/skin/icons/arrow-down-right.svg); background-size: 18px; background-position: 2px center;
    background-repeat: no-repeat; 
    padding-left: 26px;
 }
 
 .rightnavigation
 {
-   background-image: url(/coop/works/de/wikipage/skin.site/skin/icons/arrow-right.svg); background-size: 18px; background-position: 2px center;
+   background-image: url(../../skin.site/skin/icons/arrow-right.svg); background-size: 18px; background-position: 2px center;
    background-repeat: no-repeat; 
    padding-left: 26px;
 }
 
 .leftnavigation
 {
-   background-image: url(/coop/works/de/wikipage/skin.site/skin/icons/arrow-left.svg); background-size: 18px; background-position: 2px center;
+   background-image: url(../../skin.site/skin/icons/arrow-left.svg); background-size: 18px; background-position: 2px center;
    background-repeat: no-repeat; 
    padding-left: 26px;
 }
@@ -497,7 +497,7 @@ div
    padding: 6px 20px 6px 34px;
    border-left: solid 1px;
    border-top: solid 1px;
-   background-image:url(/coop/works/de/wikipage/skin.site/skin/icons/triangle-alert.svg); background-repeat:no-repeat; background-size:22px; background-position:6px 6px;   
+   background-image:url(../../skin.site/skin/icons/triangle-alert.svg); background-repeat:no-repeat; background-size:22px; background-position:6px 6px;   
    
 }
 
@@ -512,7 +512,7 @@ div
    border-top: solid 1px  red;
    border-right: solid 1px  red;
    border-bottom: solid 1px  red;
-/*   background-image:url(/coop/works/de/wikipage/skin.site/skin/icons/triangle-alert.svg); background-repeat:no-repeat; background-size:22px; background-position:6px 6px; */   
+/*   background-image:url(../../skin.site/skin/icons/triangle-alert.svg); background-repeat:no-repeat; background-size:22px; background-position:6px 6px; */   
 }
 
 .info
@@ -526,7 +526,7 @@ div
    border-top: solid 1px;
    border-right: solid 1px;
    border-bottom: solid 1px;
-   background-image:url(/coop/works/de/wikipage/skin.site/skin/icons/info.svg); background-repeat:no-repeat; background-size:22px; background-position:6px 6px; 
+   background-image:url(../../skin.site/skin/icons/info.svg); background-repeat:no-repeat; background-size:22px; background-position:6px 6px; 
 
 }
 

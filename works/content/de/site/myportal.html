@@ -2,11 +2,11 @@
   
 #[SessionMessage]#
 
-#[WikiIndex -pattern  "works/de/#userID#.%"]#
+#[WikiIndex -pattern  "works/$(lang)/#userID#.%"]#
 
 <div class="navtile_row">
-   #[NavTile -href "/coop/public/de/pages/site/mydata.html" -text "Persönliche<br />Daten" -color green]#
-   #[NavTile -href "/coop/works/de/wikipage/portal.user/newpassword.html" -text "Passwort ändern" -color green]#
+   #[NavTile -href "/coop/public/$(lang)/pages/site/mydata.html" -text "Persönliche<br />Daten" -color green]#
+   #[NavTile -href "/coop/works/$(lang)/wikipage/portal.user/newpassword.html" -text "Passwort ändern" -color green]#
    <a href="index.html"><div class="navtile_empty" ></div></a>
    <a href="index.html"><div class="navtile_empty" ></div></a>
 </div>

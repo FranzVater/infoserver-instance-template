@@ -33,9 +33,9 @@
 
 <body>
    <header>
-      <img class="logo" src="/coop/works/de/wikipage/skin.site/skin/logo.png" alt="logo">
+      <img class="logo" src="#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/logo.png" alt="logo">
       <span class="site-title">__PORTAL_TITLE__</span>
-      <form class="search-form" action="#[URLBase]#/works/de/wikipage/portal.suche/_wiki.html" method="get">
+      <form class="search-form" action="#[URLBase]#/works/#[Lang]#/wikipage/portal.suche/_wiki.html" method="get">
          <label for="searchfor">Suche:</label>
          <input type="text" id="searchfor" name="q">
       </form>
@@ -67,9 +67,9 @@
          #[PageFunctions]#
       </div>
       <div class="footer-center">
-         <a href="#[URLBase]#/public/de/pages/site/impressum.html">Impressum</a>
-         <a href="#[URLBase]#/public/de/pages/site/haftungsausschluss.html">Haftungsausschluss</a>
-         <a href="#[URLBase]#/public/de/pages/site/datenschutz.html">Datenschutz</a>
+         <a href="#[URLBase]#/public/#[Lang]#/pages/site/impressum.html">Impressum</a>
+         <a href="#[URLBase]#/public/#[Lang]#/pages/site/haftungsausschluss.html">Haftungsausschluss</a>
+         <a href="#[URLBase]#/public/#[Lang]#/pages/site/datenschutz.html">Datenschutz</a>
       </div>
       <div class="footer-right">
          <span>#[Copyright]#</span>
@@ -398,7 +398,7 @@ function tinyConfig(extra) {
     height:      220,
     skin:        'oxide',
     content_css: ['/public/js/tinymce/skins/content/default/content.min.css',
-                  '/coop/works/de/wikipage/skin.site/skin/minutes.css']
+                  '#[URLBase]#/works/#[Lang]#/wikipage/skin.site/skin/minutes.css']
   }, extra || {});
 }
 
@@ -704,7 +704,7 @@ function buildTodoRow(t, locked) {
   }
   if (!locked) {
     if (t.uuid) {
-      html += '<a class="todo-edit-btn" href="/coop/works/de/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'&backto='+encodeURIComponent(window.location.href)+'" title="Bearbeiten (vollständiges Formular)">✎</a>';
+      html += '<a class="todo-edit-btn" href="#[URLBase]#/works/#[Lang]#/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'&backto='+encodeURIComponent(window.location.href)+'" title="Bearbeiten (vollständiges Formular)">✎</a>';
     }
   }
   html += '</div>';
@@ -1192,7 +1192,7 @@ function buildNewChunkEditor() {
 }
 
 // ⊞ bei einem noch nicht gespeicherten ToDo: speichert erst und öffnet dann das volle Formular
-var TODO_EDIT_URL     = '/coop/works/de/wikipage/portal.todos.edit/_wiki.html';
+var TODO_EDIT_URL     = '#[URLBase]#/works/#[Lang]#/wikipage/portal.todos.edit/_wiki.html';
 var TODO_FULL_NEW_BTN = '<button type="button" class="todo-view-btn todo-full-new" title="Speichern und vollständig bearbeiten">⊞</button>';
 
 function nceToDoRowHtml(t) {
@@ -1210,7 +1210,7 @@ function nceToDoRowHtml(t) {
     '<input type="text" class="nce-tt" placeholder="Aufgabe" value="'+esc(t.task||'')+'" style="flex:2">' +
     '<select class="nce-tp" id="'+selId+'">'+opts+'</select>' +
     '<input type="date" class="nce-td" value="'+esc(t.due||'')+'" style="flex:0 0 148px;font-family:var(--code-font-family);font-size:0.6875rem">' +
-    (t.uuid ? '<a class="todo-view-btn" href="/coop/works/de/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'" title="Vollständig bearbeiten">⊞</a>' : TODO_FULL_NEW_BTN) +
+    (t.uuid ? '<a class="todo-view-btn" href="#[URLBase]#/works/#[Lang]#/wikipage/portal.todos.edit/_wiki.html?uuid='+esc(t.uuid)+'" title="Vollständig bearbeiten">⊞</a>' : TODO_FULL_NEW_BTN) +
     '<button class="rrem" type="button">×</button></div>';
 }
 
