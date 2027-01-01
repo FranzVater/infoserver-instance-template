@@ -265,6 +265,7 @@ check "Apache"                   systemctl is-active apache2
 check "Startseite deutsch"       page de
 check "Startseite englisch"      page en
 check "Crawler-Timer"            systemctl is-active infoserver-crawler.timer
+check "Crawler-Lauf"             systemctl start infoserver-crawler.service
 check "wkhtmltopdf"              wkhtmltopdf --version
 check "Zertifikat erneuerbar"    certbot renew --dry-run --cert-name "$DOMAIN"
 
