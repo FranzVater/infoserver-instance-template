@@ -79,3 +79,39 @@ INSERT INTO is_usergroups (ugid, name, descr, nickname, uuid)
 SELECT 2005001, 'beispielgruppe', 'Beispielgruppe', 'Beispielgruppe', gen_random_uuid()::text
 WHERE NOT EXISTS (SELECT 1 FROM is_usergroups WHERE ugid = 2005001);
 SELECT setval('is_usergroups_ugid_seq', GREATEST((SELECT max(ugid) FROM is_usergroups), 2005001));
+
+-- Englische Titel der Verwaltungsseiten (stehen dort als Überschrift)
+UPDATE infoserver.is_docs SET title = 'Books' WHERE path = 'works/en/portal.admin.books';
+UPDATE infoserver.is_docs SET title = 'Comlog' WHERE path = 'works/en/portal.admin.comlogs';
+UPDATE infoserver.is_docs SET title = 'Configuration' WHERE path = 'works/en/portal.admin.config';
+UPDATE infoserver.is_docs SET title = 'Countries' WHERE path = 'works/en/portal.admin.countries';
+UPDATE infoserver.is_docs SET title = 'Dashboard' WHERE path = 'works/en/portal.admin.dashboard';
+UPDATE infoserver.is_docs SET title = 'Docpaths' WHERE path = 'works/en/portal.admin.docpaths';
+UPDATE infoserver.is_docs SET title = 'Doctypes' WHERE path = 'works/en/portal.admin.doctypes';
+UPDATE infoserver.is_docs SET title = 'Portal administration' WHERE path = 'works/en/portal.admin.index';
+UPDATE infoserver.is_docs SET title = 'Local copies of base pages' WHERE path = 'works/en/portal.admin.localcopies';
+UPDATE infoserver.is_docs SET title = 'Mailing lists' WHERE path = 'works/en/portal.admin.mailings';
+UPDATE infoserver.is_docs SET title = 'Edit mail templates' WHERE path = 'works/en/portal.admin.mailtemplates';
+UPDATE infoserver.is_docs SET title = 'Mount Nextcloud shares' WHERE path = 'works/en/portal.admin.nc-shares';
+UPDATE infoserver.is_docs SET title = 'Organisations' WHERE path = 'works/en/portal.admin.ou';
+UPDATE infoserver.is_docs SET title = 'Edit organisation' WHERE path = 'works/en/portal.admin.ou.edit';
+UPDATE infoserver.is_docs SET title = 'Manage documents' WHERE path = 'works/en/portal.admin.pages';
+UPDATE infoserver.is_docs SET title = 'Manage pages' WHERE path = 'works/en/portal.admin.pagesadmin';
+UPDATE infoserver.is_docs SET title = 'Edit page templates' WHERE path = 'works/en/portal.admin.pagetemplates';
+UPDATE infoserver.is_docs SET title = 'Edit PDF templates' WHERE path = 'works/en/portal.admin.pdftemplates';
+UPDATE infoserver.is_docs SET title = 'Interest groups' WHERE path = 'works/en/portal.admin.peergroups';
+UPDATE infoserver.is_docs SET title = 'Persons' WHERE path = 'works/en/portal.admin.persons';
+UPDATE infoserver.is_docs SET title = 'Edit person' WHERE path = 'works/en/portal.admin.persons.edit';
+UPDATE infoserver.is_docs SET title = 'Person selection by tags – e-mail' WHERE path = 'works/en/portal.admin.persons.mailto';
+UPDATE infoserver.is_docs SET title = 'Person selection by tags' WHERE path = 'works/en/portal.admin.persons.select';
+UPDATE infoserver.is_docs SET title = 'Privileges' WHERE path = 'works/en/portal.admin.privileges';
+UPDATE infoserver.is_docs SET title = 'Processor catalogue' WHERE path = 'works/en/portal.admin.procdocs';
+UPDATE infoserver.is_docs SET title = 'Processor privileges' WHERE path = 'works/en/portal.admin.processors';
+UPDATE infoserver.is_docs SET title = 'Sidekicks' WHERE path = 'works/en/portal.admin.sidekicks';
+UPDATE infoserver.is_docs SET title = 'Symbols / selection lists' WHERE path = 'works/en/portal.admin.symbols';
+UPDATE infoserver.is_docs SET title = 'Tag catalogue' WHERE path = 'works/en/portal.admin.tags';
+UPDATE infoserver.is_docs SET title = 'Teasers' WHERE path = 'works/en/portal.admin.teasers';
+UPDATE infoserver.is_docs SET title = 'Texts / translations' WHERE path = 'works/en/portal.admin.texts';
+UPDATE infoserver.is_docs SET title = 'Working groups' WHERE path = 'works/en/portal.admin.usergroups';
+UPDATE infoserver.is_docs SET title = 'Users' WHERE path = 'works/en/portal.admin.users';
+UPDATE infoserver.is_docs SET title = 'Edit user' WHERE path = 'works/en/portal.admin.users.edit';
