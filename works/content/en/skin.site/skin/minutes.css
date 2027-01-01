@@ -297,3 +297,8 @@ span.ok         { background: var(--accent-xl);color: var(--accent); padding: 0 
   #topbar { padding: 0 12px; }
   #content { padding: 16px 12px 40px; }
 }
+
+/* ToDo-Zeile zweizeilig: oben die Aufgabe, darunter Team, Zuständig, Priorität, Status, Datum */
+.rrow[data-rt="todo"] { flex-wrap: wrap; }
+.rrow[data-rt="todo"] .tt { flex: 1 1 100% !important; }   /* !important: die Zeile setzt flex im style-Attribut */
+.rrow[data-rt="todo"] .chosen-container-single { flex: 1 1 110px; width: auto !important; min-width: 0; }
