@@ -241,6 +241,10 @@ systemctl restart apache2
 CERTDIR="/etc/letsencrypt/live/$DOMAIN"
 certopts=()
 [ $STAGING = 1 ] && certopts+=(--staging)
+# Wechsel vom Testzertifikat zum gültigen: --keep-until-expiring würde das Testzertifikat behalten
+if [ $STAGING = 0 ] && [ -f "$CERTDIR/cert.pem" ] && openssl x509 -noout -issuer -in "$CERTDIR/cert.pem" | grep -q STAGING; then
+   certopts+=(--force-renewal --server https://acme-v02.api.letsencrypt.org/directory)
+fi
 certbot certonly --apache -d "$DOMAIN" -m "$EMAIL" --agree-tos --non-interactive --keep-until-expiring \
    --deploy-hook "systemctl reload apache2" "${certopts[@]}"
 sed -e "s|__DOMAIN__|$DOMAIN|g" -e "s|__INSTANCE_DIR__|$INST|g" -e "s|__BASE_DIR__|$BASE|g" \

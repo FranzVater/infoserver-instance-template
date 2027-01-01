@@ -1543,3 +1543,11 @@ div.raw
    position: absolute;
    text-align: center;
 }
+
+/* Sprachumschalter im Kopf (#[LangSwitch]#), rechts vor dem Benutzermenü */
+header .lang-switch { display: flex; gap: 0.15rem; margin-left: auto; flex-shrink: 0; font-size: 0.8rem; }
+header .lang-switch a, header .lang-switch a:visited, header .lang-switch span {
+  color: #fff; text-decoration: none; padding: 0.2rem 0.45rem; border-radius: 4px; }
+header .lang-switch span { background: rgba(255,255,255,0.25); font-weight: 600; }
+header .lang-switch a:hover { background: rgba(255,255,255,0.15); }
+header .lang-switch + .user-widget { margin-left: 0.75rem; }
