@@ -65,14 +65,17 @@ for (const LANG of LANGS) {
          `SELECT pagetemplate, skin FROM is_docs WHERE path = $1 AND istemplate = true`, [`works/${LANG}/template.group`]);
       await query(
          `INSERT INTO is_docs (path, title, doctype, uuid, audience, contribute, publisher, upload, owner, pagetemplate, skin)
-          VALUES ($1, 'Beispielgruppe', 'group', $2, $3, $3, $3, $3, $4, $5, $6)`,
+          VALUES ($1, 'Beispielgruppe', 'group', $2, 2, $3, $3, $3, $4, $5, $6)`,
          [docpath, randomUUID(), GROUP, config.ownerAccount ? String(config.ownerAccount) : '2005000',
           tmpl?.pagetemplate ?? 'pt_desktop_1', tmpl?.skin ?? 'skin.site']);
       log(`Gruppenseite angelegt (${LANG})`);
    }
 }
 
-const groupRoles = { audience: String(GROUP), contribute: String(GROUP), publisher: String(GROUP) };
+// Lesen dürfen alle angemeldeten Benutzer (Gruppe 2), damit die Links der Beispielseite
+// für jeden funktionieren; ändern nur die Beispielgruppe.
+const REGISTERED = '2';
+const groupRoles = { audience: REGISTERED, contribute: String(GROUP), publisher: String(GROUP) };
 
 // 3. Diskussion mit zwei Beiträgen
 if (!await queryOne('SELECT 1 FROM is_threads WHERE threadid = $1', [THREAD])) {

@@ -447,6 +447,10 @@ function loadList(append) {
 
 function loadById(id) {
   return apiGet('minutes',DOC,id).done(function(res) {
+    if (res && res.Result === 'ERROR') {
+      $('#content').html($('<div class="empty-state">').append($('<h2>').text(res.Message)));
+      return;
+    }
     if (res && res.Records && res.Records.length) {
       S.current = res.Records[0];
       S.dirty = false;
