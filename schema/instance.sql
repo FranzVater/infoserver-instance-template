@@ -22,16 +22,16 @@ $$ LANGUAGE sql;
 
 -- Öffentliche Seiten und Skin der Instanz
 SELECT pg_temp.add_doc('public/de/site',      'Portal',                    'info', 1, NULL, 2005000, 2005000, 2005000, NULL, NULL,        'skin.site');
-SELECT pg_temp.add_doc('works/de/site',       'Seiten des Portals',        'info', 3, 2, 2, 2005000, 2005000, false, 'pt_wiki_1', 'skin.site');
+SELECT pg_temp.add_doc('works/de/site',       'Seiten des Portals',        'info', 3, NULL, NULL, 2005000, 2005000, false, 'pt_wiki_1', 'skin.site');
 SELECT pg_temp.add_doc('public/de/skin.site', 'Skin Standard',             'skin', 1, 2005000, 2005000, 2005000, 2005000, NULL, NULL,     NULL);
 SELECT pg_temp.add_doc('works/de/skin.site',  'Skin Standard',             'skin', 1, NULL, NULL, 2005000, 2005000, NULL, NULL,           'skin.site');
 
 -- Seiten, die der Code erwartet
-SELECT pg_temp.add_doc('works/de/portal.issues',      'Vorgänge',             'info',    2, 2, NULL, 2005000, 2005000, NULL, 'pt_issues',   'skin.site');
-SELECT pg_temp.add_doc('works/de/portal.minutes',     'Protokolle',           'minutes', 2, 2, NULL, 2005000, 2005000, NULL, 'pt_minutes',  'skin.site');
-SELECT pg_temp.add_doc('works/de/portal.threads',     'Diskussionen',         'info',    2, 2, NULL, 2005000, 2005000, NULL, 'pt_threads',  'skin.site');
+SELECT pg_temp.add_doc('works/de/portal.issues',      'Vorgänge',             'info',    2, NULL, NULL, 2005000, 2005000, NULL, 'pt_issues',   'skin.site');
+SELECT pg_temp.add_doc('works/de/portal.minutes',     'Protokolle',           'minutes', 2, NULL, NULL, 2005000, 2005000, NULL, 'pt_minutes',  'skin.site');
+SELECT pg_temp.add_doc('works/de/portal.threads',     'Diskussionen',         'info',    2, NULL, NULL, 2005000, 2005000, NULL, 'pt_threads',  'skin.site');
 SELECT pg_temp.add_doc('works/de/portal.todos',       'Meine Aufgaben',       'info',    2, NULL, NULL, 2005000, 2005000, NULL, 'pt_wiki_1', 'skin.site');
-SELECT pg_temp.add_doc('works/de/portal.todos.edit',  'Aufgabe bearbeiten',   'info',    2, 2, NULL, 2005000, 2005000, NULL, 'pt_wiki_1',   'skin.site');
+SELECT pg_temp.add_doc('works/de/portal.todos.edit',  'Aufgabe bearbeiten',   'info',    2, NULL, NULL, 2005000, 2005000, NULL, 'pt_wiki_1',   'skin.site');
 SELECT pg_temp.add_doc('works/de/site.mailtemplates', 'Mail-Vorlagen',        'info',    2005000, 2005000, 2005000, 2005000, 2005000, NULL, NULL, NULL);
 SELECT pg_temp.add_doc('works/de/site.pdftemplates',  'PDF-Vorlagen',         'info',    2005000, 2005000, 2005000, 2005000, 2005000, NULL, NULL, NULL);
 
