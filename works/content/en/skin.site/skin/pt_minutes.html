@@ -959,8 +959,8 @@ function relRowHtml(type, relListKey, name, rel) {
   }
 
   return '<div class="rrow" data-rt="'+type+'" id="'+rowId+'">' +
-    '<select class="rn" id="rn-'+selId+'">'+nameOpts+'</select>' +
-    '<select class="rr" id="rr-'+selId+'">'+relOpts+'</select>' +
+    '<select class="rn" data-placeholder="Choose name" id="rn-'+selId+'">'+nameOpts+'</select>' +
+    '<select class="rr" data-placeholder="Choose relation" id="rr-'+selId+'">'+relOpts+'</select>' +
     '<button class="rrem" type="button">×</button></div>';
 }
 
@@ -1001,8 +1001,8 @@ function todoRowHtml(t) {
   return '<div class="rrow" data-rt="todo">' +
     '<input type="hidden" class="tu" value="'+esc(t.uuid||uid())+'">' +
     '<input type="text" class="tt" placeholder="Task" value="'+esc(t.task||'')+'" style="flex:2">' +
-    '<select class="towner" id="'+ownerId+'" title="Team">'+ownerOpts+'</select>' +
-    '<select class="tp" id="'+selId+'">'+opts+'</select>' +
+    '<select class="towner" data-placeholder="Choose team" id="'+ownerId+'" title="Team">'+ownerOpts+'</select>' +
+    '<select class="tp" data-placeholder="Responsible" id="'+selId+'">'+opts+'</select>' +
     '<select class="tprio" id="'+prioId+'" title="Priority">'+prioOpts+'</select>' +
     '<select class="tstate" id="'+stateId+'" title="Status">'+stateOpts+'</select>' +
     '<input type="date" class="td" value="'+esc(t.due||'')+'" style="flex:0 0 148px;font-family:var(--code-font-family);font-size:0.6875rem">' +
@@ -1059,7 +1059,7 @@ function apptRowHtml(a) {
   return '<div class="rrow" data-rt="appt">' +
     '<input type="hidden" class="au" value="'+esc(a.uuid||uid())+'">' +
     '<input type="text" class="at" placeholder="Title" value="'+esc(a.title||'')+'"> ' +
-    '<select class="ar" id="'+selId+'">'+opts+'</select>' +
+    '<select class="ar" data-placeholder="Type of date" id="'+selId+'">'+opts+'</select>' +
     '<input type="date" class="ad" value="'+esc(adDate)+'" title="Date">' +
     '<input type="time" class="ad-time" value="'+esc(adTime)+'" title="Time (optional)">' +
     '<button class="rrem" type="button">×</button></div>';
